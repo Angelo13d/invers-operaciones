@@ -1,0 +1,383 @@
+<title>Auditoría de valoraciones · Capilea Belgrano</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: informe de una columna con cuadrícula de fondo; cada sección numerada como en el informe de Invers. */
+:root {
+  --bg: #f2efe9; --grid: rgba(60, 50, 30, .05); --paper: #f8f6f2; --ink: #171614; --muted: #6d6a64; --line: #d9d4ca;
+  --bar: #171614; --track: #e6e1d8; --good: #2f6a45; --bad: #9a3328; --chip: #171614; --chip-fg: #f8f6f2; --nuevo: #2d5fa8; --exist: #c9c2b4;
+  --sans: "Inter Tight", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #161513; --grid: rgba(255, 245, 225, .04); --paper: #1f1d1a; --ink: #ece8e1; --muted: #a39e95; --line: #35322d;
+  --bar: #ece8e1; --track: #2e2b27; --good: #7fc79a; --bad: #ec8f84; --chip: #ece8e1; --chip-fg: #161513; --nuevo: #7fa8e8; --exist: #4a4640; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #161513; --grid: rgba(255, 245, 225, .04); --paper: #1f1d1a; --ink: #ece8e1; --muted: #a39e95; --line: #35322d;
+  --bar: #ece8e1; --track: #2e2b27; --good: #7fc79a; --bad: #ec8f84; --chip: #ece8e1; --chip-fg: #161513; --nuevo: #7fa8e8; --exist: #4a4640; color-scheme: dark; }
+body { background-color: var(--bg); background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px); background-size: 44px 44px; color: var(--ink); font-family: var(--sans); font-size: 15px; line-height: 1.55; }
+.wrap { max-width: 860px; margin: 0 auto; padding-block: 40px 72px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 72px; }
+.mono { font-family: var(--mono); font-size: 11.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.logo { font-weight: 600; font-size: 20px; letter-spacing: -.02em; }
+h1 { font-size: clamp(38px, 7vw, 60px); font-weight: 600; letter-spacing: -.035em; line-height: 1.02; margin: 90px 0 18px; text-wrap: balance; }
+.lede { font-size: 19px; color: var(--muted); max-width: 52ch; margin: 0; }
+.meta { border-top: 1.5px solid var(--ink); margin-top: 48px; padding-top: 18px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap: 18px; }
+.meta b { display: block; font-weight: 600; margin-top: 6px; }
+.meta span { color: var(--muted); font-size: 13.5px; }
+.box { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 22px 24px; }
+.box p { margin: 8px 0 0; }
+h2 { font-size: clamp(24px, 3.6vw, 30px); font-weight: 600; letter-spacing: -.02em; line-height: 1.15; margin: 8px 0 22px; text-wrap: balance; }
+h3 { font-size: 17px; font-weight: 600; margin: 32px 0 12px; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 14px; }
+.stat { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 20px 22px; }
+.stat b { display: block; font-size: 40px; font-weight: 600; letter-spacing: -.03em; line-height: 1; font-variant-numeric: tabular-nums; }
+.stat span { display: block; color: var(--muted); font-size: 13.5px; margin-top: 10px; }
+.causes { margin-top: 28px; display: grid; }
+.cause { display: grid; grid-template-columns: 44px 1fr; gap: 4px 12px; padding: 18px 0; border-bottom: 1px solid var(--line); }
+.cause .mono { padding-top: 3px; }
+.cause h4 { margin: 0; font-size: 17px; font-weight: 600; }
+.cause p { grid-column: 2; margin: 0; color: var(--ink); opacity: .85; }
+.works { margin-top: 28px; }
+.works .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 16px 28px; margin-top: 14px; }
+.works .grid p { margin: 0; }
+.works strong { color: var(--good); font-weight: 600; }
+.bars { display: grid; gap: 12px; margin-top: 14px; }
+.bar { display: grid; grid-template-columns: minmax(110px, 150px) 1fr 52px; gap: 14px; align-items: center; font-size: 14.5px; }
+.bar .t { height: 16px; background: var(--track); border-radius: 3px; overflow: hidden; }
+.bar .f { height: 100%; background: var(--bar); border-radius: 3px; }
+.bar b { text-align: right; font-variant-numeric: tabular-nums; }
+.bar small { color: var(--muted); font-size: 12px; font-weight: 400; }
+.foot-note { color: var(--muted); font-size: 13px; margin: 14px 0 0; }
+.tbl { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 14.5px; }
+th { font-family: var(--mono); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); font-weight: 400; text-align: left; padding: 10px 10px; border-bottom: 1.5px solid var(--ink); white-space: nowrap; }
+td { padding: 12px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+td.n, th.n { text-align: right; }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 16px; }
+.kv { display: grid; }
+.kv div { display: flex; justify-content: space-between; gap: 12px; padding: 11px 10px; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+.kv .hi { font-weight: 600; }
+.quotes { display: grid; gap: 12px; margin-top: 10px; }
+.quotes q { display: block; border-left: 3px solid var(--ink); padding-left: 14px; font-style: italic; quotes: "\201C" "\201D"; }
+.plan { display: grid; gap: 18px; }
+.plan .box h3 { margin: 0 0 6px; display: flex; justify-content: space-between; gap: 12px; align-items: center; }
+.chip { font-family: var(--mono); font-size: 10.5px; letter-spacing: .1em; padding: 4px 9px; border-radius: 5px; background: var(--chip); color: var(--chip-fg); font-weight: 500; }
+.chip.out { background: transparent; color: var(--ink); border: 1px solid var(--ink); }
+.step { display: grid; grid-template-columns: 36px 1fr; gap: 2px 10px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.step:last-child { border-bottom: none; }
+.step p { margin: 0; }
+.step .who { grid-column: 2; margin-top: 4px; }
+.bad { color: var(--bad); font-weight: 500; } .good { color: var(--good); font-weight: 500; }
+.checklist { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 10px; }
+.checklist li { display: flex; gap: 10px; align-items: flex-start; }
+.checklist li::before { content: ""; flex: none; width: 14px; height: 14px; border: 1.5px solid var(--ink); border-radius: 3px; margin-top: 4px; }
+.big { font-size: 20px; line-height: 1.45; margin: 8px 0 0; }
+.legend { display: flex; gap: 18px; flex-wrap: wrap; font-size: 13px; color: var(--muted); margin-bottom: 10px; }
+.legend i { display: inline-block; width: 11px; height: 11px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+.heat { min-width: 640px; } .heat td, .heat th { text-align: center; padding: 8px 4px; } .heat td:first-child { text-align: left; white-space: nowrap; }
+.hc { background: color-mix(in srgb, var(--good) var(--w), var(--paper)); border: 2px solid var(--paper); font-variant-numeric: tabular-nums; }
+.hc b { display: block; font-size: 14px; } .hc small { display: block; font-size: 11px; color: var(--muted); }
+.hc.few { background: var(--paper); color: var(--muted); }
+.pagefoot { display: flex; justify-content: space-between; border-top: 1px solid var(--line); padding-top: 14px; }
+</style>
+
+<div class="wrap">
+
+  <section>
+    <div class="top"><span class="logo">invers.</span><span class="mono">Informe para la sede · 24 nov 2026</span></div>
+    <h1>Auditoría de citas de valoración</h1>
+    <p class="lede">Qué está funcionando en Belgrano, por qué bajó la asistencia en noviembre y qué tiene que gestionar la sede para recuperar a los pacientes que se pierden antes de su primera consulta.</p>
+    <div class="meta">
+      <div><span class="mono">Sede</span><b>Capilea Belgrano</b><span>Recuperación capilar · Gorostiaga 1588, CABA</span></div>
+      <div><span class="mono">Periodo</span><b>Julio – 23 noviembre 2026</b><span>con foco en noviembre</span></div>
+      <div><span class="mono">Fuente</span><b>SmartInvers CRM</b><span>calendarios, contactos y conversaciones</span></div>
+    </div>
+    <div class="box" style="margin-top:36px">
+      <span class="mono">Cómo se hizo</span>
+      <p>Revisamos cada consulta de diagnóstico sin cargo ("REVISACION 1") desde julio: 938 citas de 889 pacientes, 335 de ellas desde octubre. Para cada una vimos quién la agendó, cuántos días pasaron hasta la cita, qué mensajes automáticos recibió y qué escribió el paciente en WhatsApp. Sumamos las citas de pacientes existentes de noviembre y las conversaciones nuevas del mes por canal. No se modificó nada en el sistema. Este documento no incluye nombres ni datos de pacientes.</p>
+    </div>
+  </section>
+
+  <section>
+    <span class="mono">01 · Resumen</span>
+    <h2>La asistencia estuvo en 70–75% hasta octubre y cayó a 60% en noviembre. Hay tres causas y todas se pueden corregir.</h2>
+    <div class="stats">
+      <div class="stat"><b>75%</b><span>asistencia a la valoración en octubre</span></div>
+      <div class="stat"><b>60%</b><span>asistencia del 1 al 23 de noviembre</span></div>
+      <div class="stat"><b>25%</b><span>de las valoraciones de noviembre se cancelaron (14% en octubre)</span></div>
+    </div>
+    <div class="causes">
+      <div class="cause"><span class="mono">01</span><h4>Las citas que agenda el asistente no reciben el recordatorio</h4><p>En noviembre, 52 de 168 valoraciones (31%) las agendó el asistente digital, casi siempre de noche. Los recordatorios salen de SkyIA, el sistema de turnos de la clínica, y su versión actual tiene límites para recibir citas desde otra plataforma: desde octubre el aviso les llegó a 4 de 41. Asiste el 34%, contra el 72% de las que agenda el equipo.</p></div>
+      <div class="cause"><span class="mono">02</span><h4>Las citas quedan cada vez más lejos</h4><p>En octubre el 32% de las valoraciones quedaba a 4 días o más de agendar; en noviembre, el 43%. Las 45 próximas valoraciones ya agendadas están a 6 días en promedio típico. Quien se atiende el mismo día o al siguiente llega en el 84% de los casos; con 4 días o más, cerca del 58%.</p></div>
+      <div class="cause"><span class="mono">03</span><h4>Quien cancela casi nunca vuelve a agendar</h4><p>Desde octubre, 102 pacientes cancelaron o no llegaron y solo 13 tienen una cita nueva. Belgrano no tiene seguimiento automático después de cancelar, y cuando el paciente toca "Debo reprogramar" la respuesta es "¿qué día le queda cómodo?" en lugar de dos horarios concretos.</p></div>
+    </div>
+    <div class="box works">
+      <span class="mono">Lo que sí funciona</span>
+      <div class="grid">
+        <p><strong>Registro de asistencia.</strong> Casi todas las citas tienen resultado: 100% en octubre y 98% en noviembre, incluido "no asistió".</p>
+        <p><strong>Recordatorios del equipo.</strong> El 88% de las citas que carga el equipo recibe el aviso del día anterior, y quien lo confirma asiste en el 90% de los casos.</p>
+        <p><strong>Atención del equipo.</strong> En horario, la mitad de los mensajes se responde en menos de 9 minutos. A 33 de las 37 personas que cancelaron en noviembre alguien del equipo les escribió.</p>
+        <p><strong>Asistente digital.</strong> Responde en 24 segundos, de noche y los fines de semana, cuando no hay nadie del equipo.</p>
+        <p><strong>Pacientes existentes.</strong> En noviembre hay 887 citas de pacientes en tratamiento, la mayoría de mesoterapia, y ya asistieron 659.</p>
+        <p><strong>Citas cercanas.</strong> Cuando la valoración es el mismo día o al siguiente, llega el 84% de los pacientes.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <span class="mono">02 · Lo que muestran los números</span>
+    <h2>A más días de espera, menos pacientes llegan</h2>
+    <div class="box">
+      <span class="mono">Asistencia según los días entre agendar y la cita</span>
+      <div class="bars">
+        <div class="bar"><span>Menos de 1 día</span><span class="t"><span class="f" style="width:84%;display:block"></span></span><b>84% <small>(245)</small></b></div>
+        <div class="bar"><span>1 a 2 días</span><span class="t"><span class="f" style="width:71%;display:block"></span></span><b>71% <small>(153)</small></b></div>
+        <div class="bar"><span>2 a 4 días</span><span class="t"><span class="f" style="width:68%;display:block"></span></span><b>68% <small>(215)</small></b></div>
+        <div class="bar"><span>4 a 7 días</span><span class="t"><span class="f" style="width:58%;display:block"></span></span><b>58% <small>(184)</small></b></div>
+        <div class="bar"><span>7 a 14 días</span><span class="t"><span class="f" style="width:58%;display:block"></span></span><b>58% <small>(104)</small></b></div>
+        <div class="bar"><span>14 días o más</span><span class="t"><span class="f" style="width:54%;display:block"></span></span><b>54% <small>(37)</small></b></div>
+      </div>
+      <p class="foot-note">Base: 938 consultas de diagnóstico de julio al 23 de noviembre de 2026. Entre paréntesis, el número de citas.</p>
+    </div>
+
+    <h3>Mes a mes</h3>
+    <div class="tbl"><table>
+      <thead><tr><th>Mes</th><th class="n">Citas</th><th class="n">Asistió</th><th class="n">No llegó</th><th class="n">Canceló</th><th class="n">Espera típica</th></tr></thead>
+      <tbody>
+        <tr><td>Julio</td><td class="n">195</td><td class="n">70%</td><td class="n">13%</td><td class="n">13%</td><td class="n">2,0 días</td></tr>
+        <tr><td>Agosto</td><td class="n">225</td><td class="n">74%</td><td class="n">8%</td><td class="n">14%</td><td class="n">2,1 días</td></tr>
+        <tr><td>Septiembre</td><td class="n">183</td><td class="n">65%</td><td class="n">16%</td><td class="n">11%</td><td class="n">2,7 días</td></tr>
+        <tr><td>Octubre</td><td class="n">167</td><td class="n">75%</td><td class="n">11%</td><td class="n">14%</td><td class="n">2,7 días</td></tr>
+        <tr><td><b>Noviembre (1–23)</b></td><td class="n"><b>168</b></td><td class="n bad">60%</td><td class="n">14%</td><td class="n bad">25%</td><td class="n">3,4 días</td></tr>
+      </tbody>
+    </table></div>
+    <p class="foot-note">El resto son citas sin resultado marcado (7% en septiembre, 1% en noviembre). Mes según la fecha de la cita.</p>
+
+    <h3>Otros datos que influyen</h3>
+    <div class="tbl"><table>
+      <thead><tr><th>Factor</th><th>Lo que vimos</th></tr></thead>
+      <tbody>
+        <tr><td>Quién agenda</td><td>Desde octubre: equipo 76% de asistencia. Asistente digital 33%. Cuando el asistente agenda y el equipo vuelve a cargar la cita a la mañana, 56%.</td></tr>
+        <tr><td>Canal del paciente</td><td>De las 207 valoraciones de noviembre, el 57% llegó por WhatsApp directo, el 29% por anuncios de Meta, el 12% por la página de Google Ads y el 2% por Instagram o Facebook (100%). Asiste el 62% de las de WhatsApp directo, el 50% de las de Google Ads y el 30% de las de Meta.</td></tr>
+        <tr><td>Próximas citas</td><td>Hay 45 valoraciones agendadas desde hoy, a 6 días en promedio típico. 15 son del asistente y no van a recibir recordatorio si no se corrige.</td></tr>
+        <tr><td>Hora de la cita</td><td>De 12 a 15 h asiste el 78%. Desde las 17 h, 57%, con 24% de cancelaciones.</td></tr>
+        <tr><td>Día</td><td>El jueves es el día con más cancelaciones (28%). Lunes y viernes, la mejor asistencia (72–73%).</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>Asistencia por día y horario</h3>
+    <p>Porcentaje de pacientes que llegaron a su valoración según el día y la hora de la cita. Debajo, el número de citas. Cuanto más verde, mejor asistencia.</p>
+    <div class="tbl"><table class="heat"><thead><tr><th></th><th class="n">10 h</th><th class="n">11 h</th><th class="n">12 h</th><th class="n">13 h</th><th class="n">14 h</th><th class="n">15 h</th><th class="n">16 h</th><th class="n">17 h</th><th class="n">18 h</th><th class="n">19 h</th></tr></thead><tbody><tr><td><b>Lunes</b></td><td class="hc" style="--w:2%" title="Lunes 10 h: asistió 8 de 19"><b>42%</b><small>19</small></td><td class="hc" style="--w:30%" title="Lunes 11 h: asistió 8 de 11"><b>73%</b><small>11</small></td><td class="hc" style="--w:40%" title="Lunes 12 h: asistió 15 de 18"><b>83%</b><small>18</small></td><td class="hc" style="--w:41%" title="Lunes 13 h: asistió 11 de 13"><b>85%</b><small>13</small></td><td class="hc" style="--w:39%" title="Lunes 14 h: asistió 14 de 17"><b>82%</b><small>17</small></td><td class="hc" style="--w:36%" title="Lunes 15 h: asistió 15 de 19"><b>79%</b><small>19</small></td><td class="hc" style="--w:44%" title="Lunes 16 h: asistió 21 de 24"><b>88%</b><small>24</small></td><td class="hc" style="--w:14%" title="Lunes 17 h: asistió 11 de 20"><b>55%</b><small>20</small></td><td class="hc" style="--w:13%" title="Lunes 18 h: asistió 13 de 24"><b>54%</b><small>24</small></td><td class="hc" style="--w:25%" title="Lunes 19 h: asistió 8 de 12"><b>67%</b><small>12</small></td></tr><tr><td><b>Martes</b></td><td class="hc" style="--w:30%" title="Martes 10 h: asistió 16 de 22"><b>73%</b><small>22</small></td><td class="hc" style="--w:31%" title="Martes 11 h: asistió 17 de 23"><b>74%</b><small>23</small></td><td class="hc" style="--w:37%" title="Martes 12 h: asistió 20 de 25"><b>80%</b><small>25</small></td><td class="hc" style="--w:18%" title="Martes 13 h: asistió 12 de 20"><b>60%</b><small>20</small></td><td class="hc" style="--w:44%" title="Martes 14 h: asistió 14 de 16"><b>88%</b><small>16</small></td><td class="hc" style="--w:25%" title="Martes 15 h: asistió 14 de 21"><b>67%</b><small>21</small></td><td class="hc" style="--w:15%" title="Martes 16 h: asistió 13 de 23"><b>57%</b><small>23</small></td><td class="hc" style="--w:32%" title="Martes 17 h: asistió 18 de 24"><b>75%</b><small>24</small></td><td class="hc" style="--w:26%" title="Martes 18 h: asistió 13 de 19"><b>68%</b><small>19</small></td><td class="hc few" style="--w:55%" title="Martes 19 h: asistió 6 de 6"><b>100%</b><small>6</small></td></tr><tr><td><b>Miércoles</b></td><td class="hc" style="--w:29%" title="Miércoles 10 h: asistió 20 de 28"><b>71%</b><small>28</small></td><td class="hc" style="--w:29%" title="Miércoles 11 h: asistió 12 de 17"><b>71%</b><small>17</small></td><td class="hc" style="--w:9%" title="Miércoles 12 h: asistió 6 de 12"><b>50%</b><small>12</small></td><td class="hc" style="--w:26%" title="Miércoles 13 h: asistió 11 de 16"><b>69%</b><small>16</small></td><td class="hc" style="--w:55%" title="Miércoles 14 h: asistió 13 de 13"><b>100%</b><small>13</small></td><td class="hc" style="--w:17%" title="Miércoles 15 h: asistió 15 de 26"><b>58%</b><small>26</small></td><td class="hc" style="--w:21%" title="Miércoles 16 h: asistió 12 de 19"><b>63%</b><small>19</small></td><td class="hc" style="--w:28%" title="Miércoles 17 h: asistió 14 de 20"><b>70%</b><small>20</small></td><td class="hc" style="--w:39%" title="Miércoles 18 h: asistió 23 de 28"><b>82%</b><small>28</small></td><td class="hc few" style="--w:15%" title="Miércoles 19 h: asistió 4 de 7"><b>57%</b><small>7</small></td></tr><tr><td><b>Jueves</b></td><td class="hc" style="--w:47%" title="Jueves 10 h: asistió 20 de 22"><b>91%</b><small>22</small></td><td class="hc" style="--w:18%" title="Jueves 11 h: asistió 13 de 22"><b>59%</b><small>22</small></td><td class="hc" style="--w:20%" title="Jueves 12 h: asistió 8 de 13"><b>62%</b><small>13</small></td><td class="hc" style="--w:25%" title="Jueves 13 h: asistió 8 de 12"><b>67%</b><small>12</small></td><td class="hc" style="--w:23%" title="Jueves 14 h: asistió 13 de 20"><b>65%</b><small>20</small></td><td class="hc" style="--w:9%" title="Jueves 15 h: asistió 10 de 20"><b>50%</b><small>20</small></td><td class="hc" style="--w:19%" title="Jueves 16 h: asistió 11 de 18"><b>61%</b><small>18</small></td><td class="hc" style="--w:23%" title="Jueves 17 h: asistió 13 de 20"><b>65%</b><small>20</small></td><td class="hc" style="--w:29%" title="Jueves 18 h: asistió 20 de 28"><b>71%</b><small>28</small></td><td class="hc few" style="--w:9%" title="Jueves 19 h: asistió 4 de 8"><b>50%</b><small>8</small></td></tr><tr><td><b>Viernes</b></td><td class="hc" style="--w:29%" title="Viernes 10 h: asistió 18 de 25"><b>72%</b><small>25</small></td><td class="hc" style="--w:22%" title="Viernes 11 h: asistió 9 de 14"><b>64%</b><small>14</small></td><td class="hc" style="--w:31%" title="Viernes 12 h: asistió 17 de 23"><b>74%</b><small>23</small></td><td class="hc" style="--w:22%" title="Viernes 13 h: asistió 14 de 22"><b>64%</b><small>22</small></td><td class="hc" style="--w:21%" title="Viernes 14 h: asistió 10 de 16"><b>63%</b><small>16</small></td><td class="hc" style="--w:19%" title="Viernes 15 h: asistió 14 de 23"><b>61%</b><small>23</small></td><td class="hc" style="--w:36%" title="Viernes 16 h: asistió 15 de 19"><b>79%</b><small>19</small></td><td class="hc" style="--w:22%" title="Viernes 17 h: asistió 16 de 25"><b>64%</b><small>25</small></td><td class="hc" style="--w:19%" title="Viernes 18 h: asistió 14 de 23"><b>61%</b><small>23</small></td><td class="hc few" style="--w:55%" title="Viernes 19 h: asistió 3 de 3"><b>100%</b><small>3</small></td></tr></tbody></table></div>
+    <p class="foot-note">Base: 938 consultas de diagnóstico de julio al 23 de noviembre. Las celdas sin color tienen menos de 10 citas. Los mejores horarios: miércoles 14 h (13 de 13), jueves 10 h (91%), lunes 16 h y martes 14 h (88%). Los más flojos: lunes 10 h (42%), jueves 15 h y miércoles 12 h (50%), y lunes después de las 17 h (54–55%).</p>
+  </section>
+
+  <section>
+    <span class="mono">03 · Citas de noviembre por día</span>
+    <h2>1.049 citas activas en noviembre, 162 de pacientes nuevos</h2>
+    <div class="box">
+      <div class="legend"><span><i style="background:var(--nuevo)"></i>Pacientes nuevos (valoración)</span><span><i style="background:var(--exist)"></i>Pacientes existentes</span></div>
+      <div class="tbl"><svg viewBox="0 0 820 280" width="100%" role="img" aria-label="Citas activas por día en noviembre, pacientes nuevos y existentes"><line x1="30" x2="812" y1="234.0" y2="234.0" stroke="var(--line)" stroke-width="1"/><text x="24" y="238.0" text-anchor="end" font-size="11" fill="var(--muted)">0</text><line x1="30" x2="812" y1="181.0" y2="181.0" stroke="var(--line)" stroke-width="1"/><text x="24" y="185.0" text-anchor="end" font-size="11" fill="var(--muted)">20</text><line x1="30" x2="812" y1="128.0" y2="128.0" stroke="var(--line)" stroke-width="1"/><text x="24" y="132.0" text-anchor="end" font-size="11" fill="var(--muted)">40</text><line x1="30" x2="812" y1="75.0" y2="75.0" stroke="var(--line)" stroke-width="1"/><text x="24" y="79.0" text-anchor="end" font-size="11" fill="var(--muted)">60</text><line x1="30" x2="812" y1="22.0" y2="22.0" stroke="var(--line)" stroke-width="1"/><text x="24" y="26.0" text-anchor="end" font-size="11" fill="var(--muted)">80</text><rect x="37.4" y="90.9" width="26.3" height="143.1" rx="2" fill="var(--exist)"/><rect x="37.4" y="59.1" width="26.3" height="31.8" rx="2" fill="var(--nuevo)"/><text x="50.6" y="54.1" text-anchor="middle" font-size="11" fill="var(--ink)">66</text><text x="50.6" y="250" text-anchor="middle" font-size="10.5" fill="var(--ink)">2</text><text x="50.6" y="264" text-anchor="middle" font-size="9.5" fill="var(--muted)">Lun</text><rect x="78.6" y="125.3" width="26.3" height="108.7" rx="2" fill="var(--exist)"/><rect x="78.6" y="93.6" width="26.3" height="31.8" rx="2" fill="var(--nuevo)"/><text x="91.7" y="88.6" text-anchor="middle" font-size="11" fill="var(--ink)">53</text><text x="91.7" y="250" text-anchor="middle" font-size="10.5" fill="var(--ink)">3</text><text x="91.7" y="264" text-anchor="middle" font-size="9.5" fill="var(--muted)">Mar</text><rect x="119.7" y="125.3" width="26.3" height="108.7" rx="2" fill="var(--exist)"/><rect x="119.7" y="104.2" width="26.3" height="21.2" rx="2" fill="var(--nuevo)"/><text x="132.9" y="99.2" text-anchor="middle" font-size="11" fill="var(--ink)">49</text><text x="132.9" y="250" text-anchor="middle" font-size="10.5" fill="var(--ink)">4</text><text x="132.9" y="264" text-anchor="middle" font-size="9.5" fill="var(--muted)">Mié</text><rect x="160.9" y="80.3" width="26.3" height="153.7" rx="2" fill="var(--exist)"/><rect x="160.9" y="51.2" width="26.3" height="29.2" rx="2" fill="var(--nuevo)"/><text x="174.1" y="46.2" text-anchor="middle" font-size="11" fill="var(--ink)">69</text><text x="174.1" y="250" text-anchor="middle" font-size="10.5" fill="var(--ink)">5</text><text x="174.1" y="264" text-anchor="middle" font-size="9.5" fill="var(--muted)">Jue</text><rect x="202.0" y="69.7" width="26.3" height="164.3" rx="2" fill="var(--exist)"/><rect x="202.0" y="59.1" width="26.3" height="10.6" rx="2" fill="var(--nuevo)"/><text x="215.2" y="54.1" text-anchor="middle" font-size="11" fill="var(--ink)">66</text><text x="215.2" y="250" text-anchor="middle" font-size="10.5" fill="var(--ink)">6</text><text x="215.2" y="264" text-anchor="middle" font-size="9.5" fill="var(--muted)">Vie</text><rect x="243.2" y="151.8" width="26.3" height="82.2" rx="2" fill="var(--exist)"/><rect x="243.2" y="133.3" width="26.3" height="18.5" rx="2" fill="var(--nuevo)"/><text x="256.4" y="128.3" text-anchor="middle" font-size="11" fill="var(--ink)">38</text><text x="256.4" y="250" text-anchor="middle" font-size="10.5" fill="var(--ink)">10</text><text x="256.4" y="264" text-anchor="middle" font-size="9.5" fill="var(--muted)">Mar</text><rect x="284.4" y="135.9" width="26.3" height="98.1" rx="2" fill="var(--exist)"/><rect x="284.4" y="104.2" width="26.3" height="31.8" rx="2" fill="var(--nuevo)"/><text x="297.5" y="99.2" text-anchor="middle" font-size="11" fill="var(--ink)">49</text><text x="297.5" y="250" text-anchor="middle" font-size="10.5" fill="var(--ink)">11</text><text x="297.5" y="264" text-anchor="middle" font-size="9.5" fill="var(--muted)">Mié</text><rect x="325.5" y="69.7" width="26.3" height="164.3" rx="2" fill="var(--exist)"/><rect x="325.5" y="53.8" width="26.3" height="15.9" rx="2" fill="var(--nuevo)"/><text x="338.7" y="48.8" text-anchor="middle" font-size="11" fill="var(--ink)">68</text><text x="338.7" y="250" text-anchor="middle" font-size="10.5" fill="var(--ink)">12</text><text x="338.7" y="264" text-anchor="middle" font-size="9.5" fill="var(--muted)">Jue</text><rect x="366.7" y="93.6" width="26.3" height="140.4" rx="2" fill="var(--exist)"/><rect x="366.7" y="75.0" width="26.3" height="18.6" rx="2" fill="var(--nuevo)"/><text x="379.8" y="70.0" text-anchor="middle" font-size="11" fill="var(--ink)">60</text><text x="379.8" y="250" text-anchor="middle" font-size="10.5" fill="var(--ink)">13</text><text x="379.8" y="264" text-anchor="middle" font-size="9.5" fill="var(--muted)">Vie</text><rect x="407.8" y="51.2" width="26.3" height="182.8" rx="2" fill="var(--exist)"/><rect x="407.8" y="29.9" width="26.3" height="21.2" rx="2" fill="var(--nuevo)"/><text x="421.0" y="24.9" text-anchor="middle" font-size="11" fill="var(--ink)">77</text><text x="421.0" y="250" text-anchor="middle" font-size="10.5" fill="var(--ink)">16</text><text x="421.0" y="264" text-anchor="middle" font-size="9.5" fill="var(--muted)">Lun</text><rect x="449.0" y="90.9" width="26.3" height="143.1" rx="2" fill="var(--exist)"/><rect x="449.0" y="59.1" width="26.3" height="31.8" rx="2" fill="var(--nuevo)"/><text x="462.2" y="54.1" text-anchor="middle" font-size="11" fill="var(--ink)">66</text><text x="462.2" y="250" text-anchor="middle" font-size="10.5" fill="var(--ink)">17</text><text x="462.2" y="264" text-anchor="middle" font-size="9.5" fill="var(--muted)">Mar</text><rect x="490.1" y="80.3" width="26.3" height="153.7" rx="2" fill="var(--exist)"/><rect x="490.1" y="64.4" width="26.3" height="15.9" rx="2" fill="var(--nuevo)"/><text x="503.3" y="59.4" text-anchor="middle" font-size="11" fill="var(--ink)">64</text><text x="503.3" y="250" text-anchor="middle" font-size="10.5" fill="var(--ink)">18</text><text x="503.3" y="264" text-anchor="middle" font-size="9.5" fill="var(--muted)">Mié</text><rect x="531.3" y="101.5" width="26.3" height="132.5" rx="2" fill="var(--exist)"/><rect x="531.3" y="77.7" width="26.3" height="23.8" rx="2" fill="var(--nuevo)"/><text x="544.5" y="72.7" text-anchor="middle" font-size="11" fill="var(--ink)">59</text><text x="544.5" y="250" text-anchor="middle" font-size="10.5" fill="var(--ink)">19</text><text x="544.5" y="264" text-anchor="middle" font-size="9.5" fill="var(--muted)">Jue</text><rect x="572.5" y="101.5" width="26.3" height="132.5" rx="2" fill="var(--exist)"/><rect x="572.5" y="69.7" width="26.3" height="31.8" rx="2" fill="var(--nuevo)"/><text x="585.6" y="64.7" text-anchor="middle" font-size="11" fill="var(--ink)">62</text><text x="585.6" y="250" text-anchor="middle" font-size="10.5" fill="var(--ink)">20</text><text x="585.6" y="264" text-anchor="middle" font-size="9.5" fill="var(--muted)">Vie</text><rect x="613.6" y="122.7" width="26.3" height="111.3" rx="2" fill="var(--exist)" opacity="0.55"/><rect x="613.6" y="82.9" width="26.3" height="39.8" rx="2" fill="var(--nuevo)" opacity="0.55"/><text x="626.8" y="77.9" text-anchor="middle" font-size="11" fill="var(--ink)">57</text><text x="626.8" y="250" text-anchor="middle" font-size="10.5" fill="var(--ink)">24</text><text x="626.8" y="264" text-anchor="middle" font-size="9.5" fill="var(--muted)">Mar</text><rect x="654.8" y="138.6" width="26.3" height="95.4" rx="2" fill="var(--exist)" opacity="0.55"/><rect x="654.8" y="117.4" width="26.3" height="21.2" rx="2" fill="var(--nuevo)" opacity="0.55"/><text x="667.9" y="112.4" text-anchor="middle" font-size="11" fill="var(--ink)">44</text><text x="667.9" y="250" text-anchor="middle" font-size="10.5" fill="var(--ink)">25</text><text x="667.9" y="264" text-anchor="middle" font-size="9.5" fill="var(--muted)">Mié</text><rect x="695.9" y="146.6" width="26.3" height="87.4" rx="2" fill="var(--exist)" opacity="0.55"/><rect x="695.9" y="128.0" width="26.3" height="18.6" rx="2" fill="var(--nuevo)" opacity="0.55"/><text x="709.1" y="123.0" text-anchor="middle" font-size="11" fill="var(--ink)">40</text><text x="709.1" y="250" text-anchor="middle" font-size="10.5" fill="var(--ink)">26</text><text x="709.1" y="264" text-anchor="middle" font-size="9.5" fill="var(--muted)">Jue</text><rect x="737.1" y="151.8" width="26.3" height="82.2" rx="2" fill="var(--exist)" opacity="0.55"/><rect x="737.1" y="138.6" width="26.3" height="13.3" rx="2" fill="var(--nuevo)" opacity="0.55"/><text x="750.3" y="133.6" text-anchor="middle" font-size="11" fill="var(--ink)">36</text><text x="750.3" y="250" text-anchor="middle" font-size="10.5" fill="var(--ink)">27</text><text x="750.3" y="264" text-anchor="middle" font-size="9.5" fill="var(--muted)">Vie</text><rect x="778.3" y="167.8" width="26.3" height="66.3" rx="2" fill="var(--exist)" opacity="0.55"/><rect x="778.3" y="165.1" width="26.3" height="2.7" rx="2" fill="var(--nuevo)" opacity="0.55"/><text x="791.4" y="160.1" text-anchor="middle" font-size="11" fill="var(--ink)">26</text><text x="791.4" y="250" text-anchor="middle" font-size="10.5" fill="var(--ink)">30</text><text x="791.4" y="264" text-anchor="middle" font-size="9.5" fill="var(--muted)">Lun</text></svg></div>
+      <p class="foot-note">Citas del 1 al 30 de noviembre según el calendario al 24 de noviembre, sin canceladas. Desde el 24 son citas agendadas que todavía no pasaron (barras más claras). Los días que faltan no tienen citas.</p>
+    </div>
+    <div class="stats" style="margin-top:16px">
+      <div class="stat"><b>763</b><span>citas del mes ya marcadas como "asistió", 104 de ellas valoraciones</span></div>
+      <div class="stat"><b>118</b><span>valoraciones agendadas por el equipo; 44 por el asistente digital</span></div>
+      <div class="stat"><b>121</b><span>citas canceladas en el mes, 45 de ellas valoraciones, que no aparecen en la gráfica</span></div>
+    </div>
+  </section>
+
+  <section>
+    <span class="mono">04 · De dónde salen las citas</span>
+    <h2>Los pacientes en tratamiento sostienen la agenda. Los anuncios traen conversaciones que pocas veces terminan en cita.</h2>
+    <p>Personas nuevas que escribieron por primera vez del 1 al 23 de noviembre, por canal, y cuántas tienen una valoración activa. Los pacientes existentes se cuentan aparte.</p>
+    <div class="tbl"><table>
+      <thead><tr><th>Fuente</th><th class="n">Conversaciones</th><th class="n">Citas activas</th><th class="n">Ya asistieron</th><th>Comentario</th></tr></thead>
+      <tbody>
+        <tr><td><b>Pacientes existentes</b></td><td class="n">—</td><td class="n"><b>887</b></td><td class="n"><b>659</b></td><td>Mesoterapia (765), cirugías, controles, PRP y dermopigmentación. Son 8 de cada 10 citas del mes.</td></tr>
+        <tr><td>WhatsApp directo</td><td class="n">303</td><td class="n">72 <small class="foot-note">(24%)</small></td><td class="n">49</td><td>Escriben al número por su cuenta. Es el canal nuevo que más agenda y más asiste.</td></tr>
+        <tr><td>Anuncio de Meta a WhatsApp</td><td class="n">395</td><td class="n">31 <small class="foot-note">(8%)</small></td><td class="n">14</td><td>El canal con más conversaciones y la mayor oportunidad.</td></tr>
+        <tr><td>Página de Google Ads</td><td class="n">223</td><td class="n">13 <small class="foot-note">(6%)</small></td><td class="n">7</td><td>Llegan desde la landing (etiqueta lp_). El asistente de leads no les responde.</td></tr>
+        <tr><td>Instagram y Facebook</td><td class="n">221</td><td class="n">2 <small class="foot-note">(1%)</small></td><td class="n">1</td><td>Mensajes directos y comentarios en las cuentas del Dr. Bruno y de Capilea. Casi ninguno llega a agendar.</td></tr>
+      </tbody>
+    </table></div>
+    <p class="foot-note">El porcentaje es citas activas sobre conversaciones nuevas del canal. El canal se tomó de las etiquetas del contacto (fuente_meta, lp_, fuente_instagram) y del primer mensaje.</p>
+  </section>
+
+  <section>
+    <span class="mono">05 · Las citas del asistente</span>
+    <h2>Las citas del equipo siguen funcionando. Las del asistente crecieron y no reciben recordatorio.</h2>
+    <div class="tbl"><table>
+      <thead><tr><th>Quién agendó</th><th class="n">Septiembre</th><th class="n">Octubre</th><th class="n">Noviembre</th><th class="n">Asistió en nov.</th></tr></thead>
+      <tbody>
+        <tr><td>Equipo</td><td class="n">152</td><td class="n">129</td><td class="n">116</td><td class="n good">72%</td></tr>
+        <tr><td>Asistente, y el equipo volvió a cargar la cita</td><td class="n">27</td><td class="n">31</td><td class="n">11</td><td class="n">27%</td></tr>
+        <tr><td>Asistente, la cita quedó como suya</td><td class="n">4</td><td class="n">7</td><td class="n">41</td><td class="n bad">34%</td></tr>
+        <tr><td><b>Citas del asistente sobre el total</b></td><td class="n">17%</td><td class="n">23%</td><td class="n bad"><b>31%</b></td><td class="n"></td></tr>
+      </tbody>
+    </table></div>
+    <div class="box" style="margin-top:20px">
+      <span class="mono">Qué pasa con SkyIA, en simple</span>
+      <p>Los recordatorios y la confirmación de asistencia salen de SkyIA, la plataforma de turnos que usa la clínica. El asistente de Invers agenda en el CRM y desde ahí envía cada cita a SkyIA. Son dos sistemas que no fueron hechos para trabajar juntos, y el equipo de Invers viene armando el puente entre ellos para que ningún paciente se quede sin su aviso.</p>
+      <div class="step"><span class="mono">01</span><p><b>SkyIA borraba las citas que llegaban sin DNI o sin especialidad.</b> Invers lo resolvió: el asistente ahora pide el DNI y envía la especialidad "REVISACION 1" con cada cita.</p></div>
+      <div class="step"><span class="mono">02</span><p><b>SkyIA no acepta sobreturnos que llegan desde otra plataforma.</b> Si el horario ya tiene un paciente en SkyIA, la cita que envía Invers da error y no se crea allá, aunque el paciente ya recibió "Su cita está reservada".</p></div>
+      <div class="step"><span class="mono">03</span><p><b>Otras veces SkyIA hace lo contrario: monta la cita encima de otra.</b> La sede reportó un caso en el que una cita enviada por Invers quedó en SkyIA en el mismo horario que otro paciente. Dos personas llegan a la misma hora, y eso termina en un mal momento para el paciente y para recepción.</p></div>
+      <div class="step"><span class="mono">04</span><p><b>SkyIA informó que no hará más ajustes en su aplicación actual porque ya tiene una nueva.</b> Eso afecta a la integración actual con las sedes de Capilea. Para minimizar el impacto, Invers configuró avisos por WhatsApp para que la sede vea a diario, y en tiempo real, a qué pacientes no se les cargó la cita en SkyIA.</p></div>
+      <p class="foot-note">En resumen: el asistente de Invers responde, agenda y envía cada cita con sus datos completos. Las citas se pierden en el paso siguiente, dentro de SkyIA, una herramienta que ya no se actualiza y que hoy le está costando pacientes a la sede.</p>
+    </div>
+    <div class="two" style="margin-top:20px">
+      <div class="box"><span class="mono">Mensajes que recibe el paciente</span>
+        <div class="kv" style="margin-top:10px">
+          <div><span>"Su cita está reservada", al agendar</span><b>todas</b></div>
+          <div class="hi"><span>Aviso del día anterior, citas del equipo</span><span class="good">88%</span></div>
+          <div class="hi"><span>Aviso del día anterior, citas del asistente</span><span class="bad">4 de 41</span></div>
+          <div><span>Asiste quien confirma el aviso</span><b>90%</b></div>
+        </div>
+      </div>
+      <div class="box"><span class="mono">Por qué pasa</span>
+        <p>Las citas del equipo llegan desde el sistema de turnos con el servicio cargado ("APELLIDO NOMBRE - REVISACION 1"). Las del asistente llegan solo con el nombre ("Nombre - "), y los avisos de confirmación y recordatorio se disparan con el servicio. Hasta octubre el equipo volvía a cargar a la mañana las citas que el asistente tomaba de noche. En noviembre eso casi dejó de hacerse.</p>
+      </div>
+    </div>
+    <p class="foot-note">Además, entre septiembre y el 18 de noviembre hubo 65 personas a las que el asistente les dijo que su cita se confirmaría y no les quedó ninguna cita en el calendario. La cita sí se creó, pero SkyIA la borró: su API rechaza las citas que llegan sin DNI o especialidad, o en un horario con sobreturno. A 30 de esas personas nadie les volvió a escribir.</p>
+  </section>
+
+  <section>
+    <span class="mono">06 · Noviembre: lo registrado contra lo que pasó</span>
+    <h2>El registro está al día: todas las citas de noviembre menos 2 tienen resultado</h2>
+    <div class="two">
+      <div class="box"><span class="mono">Lo que dice el sistema</span>
+        <div class="kv" style="margin-top:10px">
+          <div><span>Asistió</span><b>100</b></div>
+          <div><span>Cancelada</span><b>42</b></div>
+          <div><span>Marcada como "no asistió"</span><b>24</b></div>
+          <div class="hi"><span>Sigue "confirmada" aunque ya pasó</span><span>2</span></div>
+        </div>
+      </div>
+      <div class="box"><span class="mono">Lo que pasó realmente</span>
+        <div class="kv" style="margin-top:10px">
+          <div><span>Asistió</span><b>100</b></div>
+          <div><span>Canceló</span><b>42</b></div>
+          <div><span>No llegó</span><b>24</b></div>
+          <div class="hi"><span>Sin ningún dato</span><span>2</span></div>
+        </div>
+      </div>
+    </div>
+    <h3>Registro mes a mes</h3>
+    <div class="tbl"><table>
+      <thead><tr><th></th><th class="n">Septiembre</th><th class="n">Octubre</th><th class="n">Noviembre</th></tr></thead>
+      <tbody>
+        <tr><td>Citas marcadas después de la cita (asistió / no asistió)</td><td class="n">92%</td><td class="n good">100%</td><td class="n good">98%</td></tr>
+        <tr><td>Citas que siguen "confirmadas" aunque ya pasaron</td><td class="n">13</td><td class="n good">0</td><td class="n good">2</td></tr>
+      </tbody>
+    </table></div>
+    <p class="foot-note">Las 2 citas sin marcar son del 16 de noviembre a las 18:30 y 19:00, una del equipo y una del asistente. Con este registro el sistema ya puede avisarle a quien no llegó. El paso que falta es que las cancelaciones tengan una nueva fecha.</p>
+  </section>
+
+  <section>
+    <span class="mono">07 · Por qué cancelan o no llegan</span>
+    <h2>Lo que dicen los pacientes</h2>
+    <p>Leímos los mensajes de los pacientes que cancelaron o no llegaron a su valoración desde octubre (108 citas).</p>
+    <div class="tbl"><table>
+      <thead><tr><th>Motivo</th><th class="n">Casos</th><th>Cómo lo dicen</th></tr></thead>
+      <tbody>
+        <tr><td><b>Tocaron el botón sin dar motivo</b></td><td class="n"><b>24</b></td><td><b>"Necesito cancelar" o "Debo reprogramar mi turno", y después "No por ahora"</b></td></tr>
+        <tr><td><b>Confirmaron y no volvieron a responder</b></td><td class="n"><b>23</b></td><td><b>"Confirmo asistencia", "Gracias", y no llegan</b></td></tr>
+        <tr><td>No escribieron nada</td><td class="n">18</td><td>No respondieron ningún mensaje</td></tr>
+        <tr><td>Viven lejos o querían otra sede</td><td class="n">13</td><td>"Estoy a 200 km", "Me queda más cerca Palermo", "Soy de Uruguay"</td></tr>
+        <tr><td>Pidieron cambiar sin dar motivo</td><td class="n">11</td><td>"Mañana no voy a poder ir", "¿Puedo pasarlo a la semana que viene?"</td></tr>
+        <tr><td>Trabajo o reuniones</td><td class="n">8</td><td>"Me atrasaron una reunión", piden sábado</td></tr>
+        <tr><td>Cortes de tránsito</td><td class="n">4</td><td>"Hay cortes y me es imposible llegar"</td></tr>
+        <tr><td>Otros</td><td class="n">7</td><td>Sin un motivo claro, dudas de costo, un tema de salud o ya no le interesa</td></tr>
+      </tbody>
+    </table></div>
+    <div class="two" style="margin-top:20px">
+      <div class="box"><span class="mono">Ejemplos (parafraseados)</span>
+        <div class="quotes">
+          <q>Estoy en la estación José Hernández y no encuentro el local.</q>
+          <q>Perdón, pensé que era la sede de Microcentro, me queda más cerca de casa.</q>
+          <q>Mañana no voy a poder ir. ¿Puedo pasarlo a la semana que viene?</q>
+        </div>
+      </div>
+      <div class="box"><span class="mono">Una señal más</span>
+        <p class="big">La mayoría avisa. 67 de las 108 personas escribieron para cancelar o pedir otro día. Lo que falta es ofrecerles dos horarios concretos en ese momento y volver a escribirle a quien dice "no por ahora".</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <span class="mono">08 · Seguimiento después de cancelar</span>
+    <h2>Seguimiento actual a personas que cancelan</h2>
+    <p>Revisamos las 40 valoraciones canceladas en noviembre (37 personas) y los mensajes que recibió cada una después de cancelar.</p>
+    <div class="box">
+      <span class="mono">Qué recibe hoy el paciente</span>
+      <div class="step"><span class="mono">Botón</span><p><b>Mensaje automático al tocar "Necesito cancelar".</b> "Confirmamos la cancelación de tu turno en Capilea. Sabemos que pueden surgir imprevistos. Si querés, podemos coordinar una nueva fecha…" Llega unos 15 minutos después de tocar el botón y se envió 45 veces desde septiembre.</p></div>
+      <div class="step"><span class="mono">Equipo</span><p><b>Un mensaje a mano de recepción</b>, casi siempre "¿qué otro día y horario le queda cómodo?" o "cuando guste reagendamos".</p></div>
+    </div>
+    <div class="stats" style="margin-top:16px">
+      <div class="stat"><b>1 de 37</b><span>personas que cancelaron en noviembre recibieron el mensaje automático de cancelación</span></div>
+      <div class="stat"><b>33 de 37</b><span>recibieron un mensaje de alguien del equipo</span></div>
+      <div class="stat"><b>9</b><span>volvieron a agendar (24%), 4 de ellas en la misma conversación</span></div>
+    </div>
+    <p class="foot-note">Desde octubre, 37 pacientes tocaron "Necesito cancelar" o "Debo reprogramar mi turno". El equipo les escribió en menos de 24 horas a 31, pero solo 10 quedaron con fecha nueva.</p>
+    <div class="box" style="margin-top:16px">
+      <span class="mono">Por qué el mensaje automático le llegó a 1 de 37</span>
+      <p><b>1. La mayoría no cancela con el botón.</b> De las 37 personas que cancelaron una valoración en noviembre, solo 7 tocaron "Necesito cancelar". Las demás avisaron escribiendo, por teléfono, o la cita se canceló desde SkyIA. El mensaje automático solo sale con el botón.</p>
+      <p><b>2. El botón funciona solo en las primeras horas.</b> El mensaje sale desde el flujo que pide la confirmación de asistencia, y ese flujo espera la respuesta unas pocas horas. Desde septiembre, de quienes tocaron el botón en las primeras 6 horas, lo recibieron 20 de 24. De quienes lo tocaron más tarde, ninguno (0 de 6).</p>
+      <p><b>3. El botón del recordatorio del día de la cita casi no responde.</b> Ahí lo recibieron 20 de 58 personas que tocaron "Necesito cancelar".</p>    </div>
+  </section>
+
+  <section>
+    <span class="mono">09 · Plan de corrección</span>
+    <h2>Qué necesita gestionar la sede y qué ajusta Invers</h2>
+    <div class="plan">
+      <div class="box">
+        <h3>Lo que necesita gestionar la sede <span class="chip out">SEDE</span></h3>
+        <div class="step"><span class="mono">01</span><p><b>Revisar cada mañana la lista de citas del asistente</b> que envía Invers: cargar en SkyIA, con "REVISACION 1", las que SkyIA rechazó, y mover las que SkyIA encimó con otro paciente en el mismo horario. Así cada paciente recibe su confirmación y llega a un horario propio.</p><span class="mono who">Recepción</span></div>
+        <div class="step"><span class="mono">02</span><p><b>Mantener los mismos horarios libres en SkyIA y en el calendario de Invers.</b> Si un horario se ocupa en SkyIA, bloquearlo también en el CRM, para que el asistente no ofrezca un turno que SkyIA después rechaza.</p><span class="mono who">Recepción</span></div>
+        <div class="step"><span class="mono">03</span><p><b>Ante "Debo reprogramar" o "Necesito cancelar", ofrecer dos horarios concretos</b> en el primer mensaje, por ejemplo "Mañana tengo 11:00 o 16:30, ¿cuál le queda mejor?".</p><span class="mono who">Recepción</span></div>
+        <div class="step"><span class="mono">04</span><p><b>Llamar a quienes cancelaron o no llegaron y no tienen fecha nueva</b>: 93 personas desde octubre, más las 30 a las que SkyIA les borró la cita y nadie les volvió a escribir.</p><span class="mono who">Recepción</span></div>
+        <div class="step"><span class="mono">05</span><p><b>Abrir más espacios de valoración para hoy y mañana.</b> Las próximas citas ya están a 6 días, y con esa espera la asistencia baja del 84% a cerca del 58%.</p><span class="mono who">Dirección de la sede</span></div>
+        <div class="step"><span class="mono">06</span><p><b>Seguir marcando cada cita el mismo día.</b> Belgrano ya está en 98%; es lo que permite medir todo esto.</p><span class="mono who">Recepción</span></div>
+      </div>
+      <div class="box">
+        <h3>Lo que ajusta Invers en SmartInvers CRM <span class="chip">INVERS</span></h3>
+        <div class="step"><span class="mono">01</span><p><b>Listo: DNI y especialidad en cada cita.</b> El asistente pide el DNI y envía "REVISACION 1", para que SkyIA ya no borre las citas por datos incompletos.</p></div>
+        <div class="step"><span class="mono">02</span><p><b>Confirmación y recordatorio propios para las citas del asistente</b>, enviados desde el CRM, para que el paciente reciba su aviso aunque SkyIA rechace la cita.</p></div>
+        <div class="step"><span class="mono">03</span><p><b>Lista diaria a recepción</b> con las citas que agendó el asistente, las que SkyIA rechazó o borró y las que quedaron en el mismo horario que otro paciente, con nombre, teléfono y horario, para resolverlas antes de que el paciente llegue.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <span class="mono">10 · Cómo vamos a medir</span>
+    <h2>Revisión en 2 semanas</h2>
+    <div class="tbl"><table>
+      <thead><tr><th>Indicador</th><th class="n">Hoy</th><th class="n">Meta</th></tr></thead>
+      <tbody>
+        <tr><td>Citas del asistente que reciben el aviso del día anterior</td><td class="n bad">4 de 41</td><td class="n good">todas</td></tr>
+        <tr><td>Valoraciones canceladas (noviembre)</td><td class="n bad">25%</td><td class="n good">menos de 15%</td></tr>
+        <tr><td>Personas que cancelan y vuelven a agendar</td><td class="n bad">9 de 37</td><td class="n good">la mitad o más</td></tr>
+        <tr><td>Valoraciones a 4 días o más de agendar</td><td class="n bad">43%</td><td class="n good">menos de 30%</td></tr>
+        <tr><td>Citas marcadas después de la cita</td><td class="n">98%</td><td class="n good">100%</td></tr>
+        <tr><td><b>Pacientes que llegan a su valoración</b></td><td class="n"><b>60%</b></td><td class="n"><b>70% o más</b></td></tr>
+      </tbody>
+    </table></div>
+    <div class="box" style="margin-top:22px">
+      <span class="mono">Por qué importa</span>
+      <p class="big">Belgrano tuvo 168 valoraciones del 1 al 23 de noviembre. Volver al 70% de asistencia de los meses anteriores son unas 20 valoraciones más por mes, con la misma inversión en publicidad.</p>
+    </div>
+    <div class="box" style="margin-top:16px">
+      <span class="mono">Lista rápida para esta semana</span>
+      <ul class="checklist">
+        <li>Sede: cargar en SkyIA con "REVISACION 1" las próximas citas del asistente que no tienen recordatorio</li>
+        <li>Sede: llamar a quienes cancelaron o no llegaron y no tienen fecha</li>
+        <li>Sede: responder "Debo reprogramar" con dos horarios concretos</li>
+        <li>Sede: definir espacios de valoración para hoy y mañana</li>
+        <li>Invers: confirmación y recordatorio propios para las citas del asistente</li>
+        <li>Invers: lista diaria a recepción con las citas que SkyIA rechazó o encimó</li>
+      </ul>
+    </div>
+  </section>
+
+  <div class="pagefoot"><span class="mono">Invers · invers.ai</span><span class="mono">Confidencial — uso de la sede</span></div>
+</div>

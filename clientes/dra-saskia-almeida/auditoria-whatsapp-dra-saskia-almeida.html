@@ -1,0 +1,234 @@
+<title>Auditoría WhatsApp · Saskia Almeida</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: informe de una columna con cuadrícula de fondo; cada sección numerada como en el informe de Invers. */
+:root {
+  --bg: #f2efe9; --grid: rgba(60, 50, 30, .05); --paper: #f8f6f2; --ink: #171614; --muted: #6d6a64; --line: #d9d4ca;
+  --bar: #171614; --track: #e6e1d8; --good: #2f6a45; --bad: #9a3328; --chip: #171614; --chip-fg: #f8f6f2; --nuevo: #2d5fa8; --exist: #c9c2b4;
+  --sans: "Inter Tight", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #161513; --grid: rgba(255, 245, 225, .04); --paper: #1f1d1a; --ink: #ece8e1; --muted: #a39e95; --line: #35322d;
+  --bar: #ece8e1; --track: #2e2b27; --good: #7fc79a; --bad: #ec8f84; --chip: #ece8e1; --chip-fg: #161513; --nuevo: #7fa8e8; --exist: #4a4640; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #161513; --grid: rgba(255, 245, 225, .04); --paper: #1f1d1a; --ink: #ece8e1; --muted: #a39e95; --line: #35322d;
+  --bar: #ece8e1; --track: #2e2b27; --good: #7fc79a; --bad: #ec8f84; --chip: #ece8e1; --chip-fg: #161513; --nuevo: #7fa8e8; --exist: #4a4640; color-scheme: dark; }
+body { background-color: var(--bg); background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px); background-size: 44px 44px; color: var(--ink); font-family: var(--sans); font-size: 15px; line-height: 1.55; }
+.wrap { max-width: 860px; margin: 0 auto; padding-block: 40px 72px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 72px; }
+.mono { font-family: var(--mono); font-size: 11.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.logo { font-weight: 600; font-size: 20px; letter-spacing: -.02em; }
+h1 { font-size: clamp(38px, 7vw, 60px); font-weight: 600; letter-spacing: -.035em; line-height: 1.02; margin: 90px 0 18px; text-wrap: balance; }
+.lede { font-size: 19px; color: var(--muted); max-width: 52ch; margin: 0; }
+.meta { border-top: 1.5px solid var(--ink); margin-top: 48px; padding-top: 18px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap: 18px; }
+.meta b { display: block; font-weight: 600; margin-top: 6px; }
+.meta span { color: var(--muted); font-size: 13.5px; }
+.box { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 22px 24px; }
+.box p { margin: 8px 0 0; }
+h2 { font-size: clamp(24px, 3.6vw, 30px); font-weight: 600; letter-spacing: -.02em; line-height: 1.15; margin: 8px 0 22px; text-wrap: balance; }
+h3 { font-size: 17px; font-weight: 600; margin: 32px 0 12px; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 14px; }
+.stat { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 20px 22px; }
+.stat b { display: block; font-size: 40px; font-weight: 600; letter-spacing: -.03em; line-height: 1; font-variant-numeric: tabular-nums; }
+.stat span { display: block; color: var(--muted); font-size: 13.5px; margin-top: 10px; }
+.causes { margin-top: 28px; display: grid; }
+.cause { display: grid; grid-template-columns: 44px 1fr; gap: 4px 12px; padding: 18px 0; border-bottom: 1px solid var(--line); }
+.cause .mono { padding-top: 3px; }
+.cause h4 { margin: 0; font-size: 17px; font-weight: 600; }
+.cause p { grid-column: 2; margin: 0; color: var(--ink); opacity: .85; }
+.works { margin-top: 28px; }
+.works .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 16px 28px; margin-top: 14px; }
+.works .grid p { margin: 0; }
+.works strong { color: var(--good); font-weight: 600; }
+.bars { display: grid; gap: 12px; margin-top: 14px; }
+.bar { display: grid; grid-template-columns: minmax(110px, 150px) 1fr 52px; gap: 14px; align-items: center; font-size: 14.5px; }
+.bar .t { height: 16px; background: var(--track); border-radius: 3px; overflow: hidden; }
+.bar .f { height: 100%; background: var(--bar); border-radius: 3px; }
+.bar b { text-align: right; font-variant-numeric: tabular-nums; }
+.bar small { color: var(--muted); font-size: 12px; font-weight: 400; }
+.foot-note { color: var(--muted); font-size: 13px; margin: 14px 0 0; }
+.tbl { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 14.5px; }
+th { font-family: var(--mono); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); font-weight: 400; text-align: left; padding: 10px 10px; border-bottom: 1.5px solid var(--ink); white-space: nowrap; }
+td { padding: 12px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+td.n, th.n { text-align: right; }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 16px; }
+.kv { display: grid; }
+.kv div { display: flex; justify-content: space-between; gap: 12px; padding: 11px 10px; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+.kv .hi { font-weight: 600; }
+.quotes { display: grid; gap: 12px; margin-top: 10px; }
+.quotes q { display: block; border-left: 3px solid var(--ink); padding-left: 14px; font-style: italic; quotes: "\201C" "\201D"; }
+.plan { display: grid; gap: 18px; }
+.plan .box h3 { margin: 0 0 6px; display: flex; justify-content: space-between; gap: 12px; align-items: center; }
+.chip { font-family: var(--mono); font-size: 10.5px; letter-spacing: .1em; padding: 4px 9px; border-radius: 5px; background: var(--chip); color: var(--chip-fg); font-weight: 500; }
+.chip.out { background: transparent; color: var(--ink); border: 1px solid var(--ink); }
+.step { display: grid; grid-template-columns: 36px 1fr; gap: 2px 10px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.step:last-child { border-bottom: none; }
+.step p { margin: 0; }
+.step .who { grid-column: 2; margin-top: 4px; }
+.bad { color: var(--bad); font-weight: 500; } .good { color: var(--good); font-weight: 500; }
+.checklist { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 10px; }
+.checklist li { display: flex; gap: 10px; align-items: flex-start; }
+.checklist li::before { content: ""; flex: none; width: 14px; height: 14px; border: 1.5px solid var(--ink); border-radius: 3px; margin-top: 4px; }
+.big { font-size: 20px; line-height: 1.45; margin: 8px 0 0; }
+.legend { display: flex; gap: 18px; flex-wrap: wrap; font-size: 13px; color: var(--muted); margin-bottom: 10px; }
+.legend i { display: inline-block; width: 11px; height: 11px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+.pagefoot { display: flex; justify-content: space-between; border-top: 1px solid var(--line); padding-top: 14px; }
+.step > p { grid-column: 2; } code { font-family: var(--mono); font-size: 12.5px; }
+</style>
+<div class="wrap">
+
+<header>
+  <div class="top"><span class="logo">Invers</span><span class="mono">Auditoría · WhatsApp · Nov 2026</span></div>
+  <h1>Cómo se conversa hoy por WhatsApp en Saskia Almeida</h1>
+  <p class="lede">Leímos todas las conversaciones de WhatsApp de la cuenta de GHL para entender qué pasa desde que alguien escribe hasta que queda con cita, y dónde se pierde.</p>
+  <div class="meta">
+    <div><span class="mono">Cuenta</span><b>Dra. Saskia Almeida · Quevedo</b></div>
+    <div><span class="mono">Período</span><b>10 – 22 nov 2026</b></div>
+    <div><span class="mono">Muestra</span><b>20 chats reales · 238 mensajes</b><span>Se excluyen 2 chats de prueba interna</span></div>
+  </div>
+</header>
+
+<section>
+  <div class="mono">01 · Resumen</div>
+  <h2>El WhatsApp hoy funciona como agenda de pacientes que ya existen, no como canal de venta</h2>
+  <div class="stats">
+    <div class="stat"><b>12 / 20</b><span>chats son de pacientes actuales (reagendar, confirmar, enviar pago)</span></div>
+    <div class="stat"><b>0 / 8</b><span>personas nuevas terminaron con cita agendada</span></div>
+    <div class="stat"><b>5,1 h</b><span>mediana de primera respuesta; 7 de 15 chats esperaron más de 12 h</span></div>
+    <div class="stat"><b>4</b><span>personas nuevas del fin de semana siguen sin respuesta</span></div>
+  </div>
+  <div class="box" style="margin-top:18px">
+    <p class="big">La asesora resuelve bien a quien ya es paciente: es cálida, ofrece horarios concretos y confirma. Pero las personas nuevas no reciben un proceso: se les responde tarde, se les manda el precio y la conversación se apaga. Encima, tres automatizaciones están mandando mensajes equivocados a pacientes que ya tienen cita.</p>
+  </div>
+</section>
+
+<section>
+  <div class="mono">02 · Quién escribe</div>
+  <h2>Dos tipos de personas, dos flujos distintos</h2>
+  <div class="bars">
+    <div class="bar"><span>Paciente actual</span><div class="t"><div class="f" style="width:60%"></div></div><b>12</b></div>
+    <div class="bar"><span>Persona nueva</span><div class="t"><div class="f" style="width:40%"></div></div><b>8</b></div>
+  </div>
+  <div class="two" style="margin-top:28px">
+    <div class="box">
+      <div class="mono">Pacientes actuales · qué piden</div>
+      <div class="kv" style="margin-top:8px">
+        <div><span>Saber o reagendar su próxima sesión (depilación, facial)</span><b>6</b></div>
+        <div><span>Enviar comprobante o foto de pago</span><b>3</b></div>
+        <div><span>Retomar después de un mensaje de reactivación</span><b>1</b></div>
+        <div><span>Pedir un turno nuevo (limpieza facial)</span><b>2</b></div>
+      </div>
+    </div>
+    <div class="box">
+      <div class="mono">Personas nuevas · qué piden</div>
+      <div class="kv" style="margin-top:8px">
+        <div><span>Solo saludan ("Hola", "Hola Dra")</span><b>5</b></div>
+        <div><span>Masajes / drenajes postoperatorios</span><b>2</b></div>
+        <div><span>Precio de bótox</span><b>1</b></div>
+      </div>
+    </div>
+  </div>
+  <p class="foot-note">Todas entran con la etiqueta <code>fuente-whatsapp-directo</code>: escriben directo al número, no llegan desde un anuncio con mensaje prellenado.</p>
+</section>
+
+<section>
+  <div class="mono">03 · El flujo real</div>
+  <h2>Así se ve la conversación paso a paso</h2>
+
+  <h3>Flujo A · Paciente actual (el que funciona)</h3>
+  <div class="box">
+    <div class="step"><span class="mono">1</span><p>La paciente escribe: "¿cuándo me toca la depilación?", "para acordar la cita del jueves".</p></div>
+    <div class="step"><span class="mono">2</span><p>Respuesta de la asesora en horas (a veces al día siguiente) con saludo cálido: <em>"Buenos días mi estimada sra…"</em>.</p></div>
+    <div class="step"><span class="mono">3</span><p>Le pide el nombre, porque con el cambio de número se perdieron los contactos. <span class="bad">Pasa en al menos 4 chats.</span></p></div>
+    <div class="step"><span class="mono">4</span><p>Pregunta "¿qué día y a qué hora desea?", ofrece los huecos libres y negocia hasta cerrar.</p></div>
+    <div class="step"><span class="mono">5</span><p>Confirma: <em>"Su cita ha sido reservada para el día… Dios la bendiga"</em> + ❤️.</p></div>
+    <div class="step"><span class="mono">6</span><p>La víspera sale un recordatorio automático. <span class="bad">Llega con la hora vacía: "a las ."</span></p></div>
+  </div>
+
+  <h3>Flujo B · Persona nueva (donde se pierde la venta)</h3>
+  <div class="box">
+    <div class="step"><span class="mono">1</span><p>Escribe "Hola" o pregunta un precio o un servicio.</p></div>
+    <div class="step"><span class="mono">2</span><p><span class="bad">Espera.</span> Las 4 que escribieron el sábado y el domingo siguen sin respuesta. Otras recibieron primero la plantilla <em>"Le pedimos disculpas por la demora…"</em> un día después.</p></div>
+    <div class="step"><span class="mono">3</span><p>Si hay respuesta: "¿con quién tenemos el gusto?" y, si pregunta por un servicio, se le manda la lista completa de precios.</p></div>
+    <div class="step"><span class="mono">4</span><p>La persona dice "Muchas gracias" y <span class="bad">la conversación termina</span>: nadie le pregunta para cuándo es su cirugía ni le ofrece un horario, y no hay seguimiento.</p></div>
+  </div>
+
+  <h3>Flujo C · El bot "Katy" (solo en pruebas)</h3>
+  <div class="box">
+    <p style="margin-top:0">El agente de IA está configurado con un buen guion: nombre, tipo de tratamiento, si se hizo algo antes, edad, valoración de $20 descontable, dos horarios concretos, nombres completos, datos para el depósito y revisión del comprobante (incluso detecta una cuenta de destino incorrecta o datos tapados). <b>Solo respondió en los 2 chats de prueba del equipo. Ningún paciente real pasó por él.</b></p>
+  </div>
+</section>
+
+<section>
+  <div class="mono">04 · Hallazgos</div>
+  <h2>Lo que hay que corregir, por gravedad</h2>
+  <div class="causes">
+    <div class="cause"><span class="mono">01</span><h4>El seguimiento de "no agendó valoración" les llega a pacientes que acaban de agendar</h4>
+      <p>A Meybol, a Glenda y a Sonia se les confirmó la cita, y horas o días después la automatización les escribió <em>"no alcanzamos a agendar su valoración… ¿su consulta es facial, corporal o con inyectables?"</em>, más dos mensajes de seguimiento. Pasó en 3 de 3 casos. El flujo no sabe que hubo cita, porque las citas se acuerdan por chat y no se cargan en el calendario de GHL.</p></div>
+    <div class="cause"><span class="mono">02</span><h4>Plantillas con datos vacíos o equivocados</h4>
+      <p>El recordatorio sale con <em>"a las ."</em> (sin hora). La reactivación dice <em>"conversar sobre su , "</em>. La disculpa saluda a "😬" y a "Yenny Aguilar 🇭🇳💞" porque usa el nombre de perfil, dice "Buenos días" por la tarde y le llegó a Luisa con el nombre "Elizabeth". A Glenda y a Sonia les llegó dos veces seguidas.</p></div>
+    <div class="cause"><span class="mono">03</span><h4>Las personas nuevas no reciben respuesta a tiempo</h4>
+      <p>La mediana de primera respuesta es de 5 horas y la mitad de los chats esperó más de 12. El fin de semana nadie contesta: el bótox, un drenaje postoperatorio y dos saludos siguen sin respuesta al lunes. Rosa pidió turno "para hoy" y le contestaron 27 h después, y por Instagram.</p></div>
+    <div class="cause"><span class="mono">04</span><h4>Se responde la pregunta pero no se cierra la cita</h4>
+      <p>Kenisse tiene una lipo + abdominoplastia programada y busca drenajes: es el lead más caliente del período. Recibió la lista de precios de 3 paquetes ($300–$400), dijo gracias y no hubo ninguna pregunta de cierre ni seguimiento. Yajaira respondió <em>"Sí, quiero agendar"</em> a la reactivación y solo recibió la disculpa un día después: nunca se le ofreció un horario.</p></div>
+    <div class="cause"><span class="mono">05</span><h4>La migración de número confunde a las pacientes</h4>
+      <p>A varias se les dijo que escriban al otro número (099 082 3796) o que esta línea estaba "en stop hasta el viernes". Una paciente preguntó <em>"Entonces, ¿a cuál confirmo?"</em>. Hay dos números activos con la misma clientela.</p></div>
+    <div class="cause"><span class="mono">06</span><h4>Errores al cerrar horarios</h4>
+      <p>Sonia pidió martes a la 1:30 y se le confirmó lunes a la 1:30. A Camila se le confirmó a las 11:30 y la mamá respondió al recordatorio con "a las 11:15". Al final del período, el mensaje de Glenda confirmando su cita de las 10 seguía sin respuesta.</p></div>
+    <div class="cause"><span class="mono">07</span><h4>El pipeline no refleja la realidad</h4>
+      <p>13 oportunidades siguen en "Nuevo contacto" y 2 en "Depósito pendiente", aunque varias ya tienen cita acordada. Las oportunidades se crean solas y luego nadie las mueve, así que el CRM no sirve para medir cuántas personas agendan.</p></div>
+  </div>
+
+  <div class="works">
+    <div class="mono">Lo que sí funciona</div>
+    <div class="grid">
+      <p><strong>Tono.</strong> El trato es cercano y personal ("mi querida sra…", el pésame a Meybol). Las pacientes responden con el mismo cariño.</p>
+      <p><strong>Ofrecer horarios concretos.</strong> Cuando la asesora da 2 opciones de hora, la paciente elige en minutos.</p>
+      <p><strong>Guion del bot.</strong> Valoración de $20 descontable, dos horarios y depósito: el flujo C está listo para leads nuevos.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="mono">05 · Flujo recomendado</div>
+  <h2>Separar pacientes actuales de personas nuevas desde el primer mensaje</h2>
+  <div class="plan">
+    <div class="box"><h3>Persona nueva → bot Katy 24/7 <span class="chip">Prioridad 1</span></h3>
+      <p>Activar el agente para contactos sin historial: responde al instante (también de noche y el fin de semana), califica y lleva a la valoración de $20 con dos horarios y depósito. Si piden drenajes postoperatorios, que pregunte la fecha de la cirugía y ofrezca reservar el inicio del paquete. Pasa a la asesora solo con el comprobante validado.</p></div>
+    <div class="box"><h3>Paciente actual → asesora <span class="chip">Prioridad 1</span></h3>
+      <p>Si el contacto tiene la etiqueta <code>customer</code> o tuvo una cita, el bot no interviene y la asesora atiende con su estilo. Se reimportan los contactos del número anterior para no pedir el nombre otra vez.</p></div>
+    <div class="box"><h3>Toda cita al calendario de GHL <span class="chip">Prioridad 1</span></h3>
+      <p>Cada cita acordada por chat se carga en el calendario. Eso llena la hora del recordatorio, frena el seguimiento de "no agendó" y mueve la oportunidad a "Agendado".</p></div>
+    <div class="box"><h3>Arreglar automatizaciones <span class="chip out">Prioridad 2</span></h3>
+      <ul class="checklist">
+        <li>Seguimiento de "no agendó valoración": salir del flujo si tiene cita o si la asesora respondió.</li>
+        <li>Recordatorio: usar el campo de hora de la cita y no enviarlo si la cita no existe.</li>
+        <li>Reactivación: completar el campo del tratamiento o quitarlo del texto.</li>
+        <li>Disculpa por demora: una sola vez, con el saludo según la hora y el nombre, no el apodo de WhatsApp.</li>
+      </ul></div>
+    <div class="box"><h3>Un solo número <span class="chip out">Prioridad 2</span></h3>
+      <p>Definir cuál es el número oficial, avisarlo una sola vez a todas las pacientes y que el otro redirija con un mensaje automático.</p></div>
+  </div>
+</section>
+
+<section>
+  <div class="mono">06 · Para hoy</div>
+  <h2>Chats que necesitan respuesta ahora</h2>
+  <div class="tbl"><table>
+    <tr><th>Contacto</th><th>Qué pidió</th><th>Sin respuesta desde</th></tr>
+    <tr><td>Nori</td><td>"Hola"</td><td>dom 22 nov</td></tr>
+    <tr><td>Nueva Visión Estudio de Belleza</td><td>Precio del bótox</td><td>sáb 21 nov</td></tr>
+    <tr><td>Nallely</td><td>Masajes postoperatorios (1 mes operada)</td><td>sáb 21 nov</td></tr>
+    <tr><td>Kanesú</td><td>"Hol"</td><td>sáb 21 nov</td></tr>
+    <tr><td>Jacqueline Santín</td><td>Dio su nombre, nadie siguió</td><td>vie 20 nov</td></tr>
+    <tr><td>Glenda Chevez</td><td>Confirmó su cita de las 10:00</td><td>vie 20 nov</td></tr>
+    <tr><td>Kenisse Benavides</td><td>Drenajes post lipo + abdo: hacer seguimiento</td><td>se cerró sin próximo paso</td></tr>
+    <tr><td>Yajaira Veloz</td><td>"Sí, quiero agendar"</td><td>nunca se le ofreció horario</td></tr>
+  </table></div>
+</section>
+
+<footer class="pagefoot"><span class="mono">Invers</span><span class="mono">Fuente: conversaciones de GHL · 23 nov 2026</span></footer>
+</div>

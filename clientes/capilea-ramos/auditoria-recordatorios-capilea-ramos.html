@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>Auditoría de recordatorios · Capilea Ramos Mejía</title>
+<style>
+body{font-family:system-ui,Segoe UI,Arial,sans-serif;max-width:900px;margin:32px auto;padding:0 20px;color:#1d2430;line-height:1.5}
+h1{font-size:24px;margin-bottom:4px}h2{font-size:18px;margin-top:32px;border-bottom:1px solid #e3e6ea;padding-bottom:4px}
+.sub{color:#667085;margin-top:0}table{border-collapse:collapse;width:100%;font-size:14px;margin:8px 0}
+th,td{border:1px solid #e3e6ea;padding:6px 8px;text-align:left}th{background:#f6f7f9}
+.kpis{display:flex;gap:12px;flex-wrap:wrap}.k{flex:1;min-width:150px;border:1px solid #e3e6ea;border-radius:8px;padding:10px 12px}
+.k b{display:block;font-size:22px}.ok{color:#137333}.bad{color:#b42318}.warn{color:#b54708}
+.note{background:#fff7e6;border-left:4px solid #f79009;padding:8px 12px;margin:10px 0}
+</style></head><body>
+<h1>Auditoría de recordatorios · Capilea Ramos Mejía</h1>
+<p class="sub">Subcuenta GHL fXwLZZ0WqcAIYQ4mvmMV · citas del 4 al 25 de noviembre de 2026 · revisado el 24/11/2026</p>
+
+<h2>Conclusión</h2>
+<p>Los recordatorios automáticos <b class="ok">sí se están enviando</b>, todos los días a las 09:30 del día anterior. Los domingos también se envían, para los turnos del lunes. Llegaron al <b>97,5 %</b> de los turnos de Mesoterapia, PRP y Revisaciones. Hay tres problemas concretos:</p>
+<ol>
+<li><b class="bad">Sin saldo en la billetera:</b> 7 recordatorios fallaron con el error <i>"Location has insufficient funds"</i>. Los últimos dos fallaron ayer, 23/11. No se reintentan solos.</li>
+<li><b class="warn">Cirugías no tiene recordatorio automático:</b> las chicas los mandan a mano y 13 de 23 cirugías no tienen ningún recordatorio registrado.</li>
+<li><b class="warn">5 pacientes no entraron al workflow</b> aunque tenían el turno creado con tiempo.</li>
+</ol>
+
+<h2>Números (sin contar turnos cancelados, bloqueos "Ocupado Skyia" ni turnos agendados después de las 09:30 del día anterior)</h2>
+<div class="kpis">
+<div class="k">Turnos evaluados<b>574</b></div>
+<div class="k">Con recordatorio entregado<b class="ok">537</b></div>
+<div class="k">Envío fallido<b class="bad">7</b></div>
+<div class="k">No se envió<b class="warn">7 + 23 cirugías</b></div>
+</div>
+<table><tr><th>Calendario</th><th>Turnos</th><th>Entregado</th><th>Fallido</th><th>No enviado</th></tr>
+<tr><td>Mesoterapia</td><td>489</td><td>477</td><td>5</td><td>7</td></tr>
+<tr><td>PRP</td><td>12</td><td>11</td><td>1</td><td>0</td></tr>
+<tr><td>Revisaciones / consulta</td><td>50</td><td>49</td><td>1</td><td>0</td></tr>
+<tr><td>Cirugías</td><td>23</td><td>0 (automáticos)</td><td>0</td><td>23 (se mandan a mano)</td></tr></table>
+<p>Los 122 turnos agendados después de que salió el recordatorio recibieron el mensaje de confirmación ("Cita Confirmada · Le confirmo…"), así que ninguno quedó sin aviso.</p>
+
+<h2>1 · Envíos fallidos</h2>
+<table><tr><th>Turno</th><th>Paciente</th><th>Motivo</th><th>¿Recibió el aviso de las 08:00 del mismo día?</th></tr>
+<tr><td>10/11 19:00 Revisación</td><td>Gomez Leandro</td><td>Sin saldo</td><td class="ok">Sí</td></tr>
+<tr><td>14/11 11:00 Meso</td><td>Trovato Emiliano</td><td>Sin saldo</td><td class="bad">No</td></tr>
+<tr><td>14/11 11:00 Meso</td><td>Espinosa Ruben Dario</td><td>Sin saldo</td><td class="bad">No</td></tr>
+<tr><td>24/11 18:45 Meso</td><td>Carrio Gustavo</td><td>Sin saldo</td><td class="bad">No</td></tr>
+<tr><td>24/11 19:00 Meso</td><td>Corbould Damian</td><td>Sin saldo</td><td class="bad">No</td></tr>
+<tr><td>10/11 15:00 Meso</td><td>Martinez Pey Oscar</td><td>El número no tiene WhatsApp</td><td class="bad">No</td></tr>
+<tr><td>17/11 15:15 PRP</td><td>Manno Leonel</td><td>El número no tiene WhatsApp</td><td class="bad">No</td></tr></table>
+<p>El error de saldo aparece en tandas (27/10, 2/11, 9/11, 13/11 y 23/11): fallan 1 o 2 mensajes y el resto sale bien. Eso indica que la billetera llega a cero y se recarga sola enseguida, y los mensajes que salen justo en ese momento se pierden. Los turnos de Carrio y Corbould son de <b>hoy</b> a la tarde y no recibieron recordatorio.</p>
+<p>El 15/11 también falló el "Resumen de citas de mañana" que se manda al equipo, porque pasó el límite de 4.096 caracteres de WhatsApp.</p>
+
+<h2>2 · Cirugías</h2>
+<p>El calendario de Cirugías no tiene recordatorio automático: los mandan las chicas a mano. Tienen recordatorio manual Schkolink, Sproviero, Grillo, Mancini, Matos Aragón, Citarelli, Pontino, Tintorero y Morrone. <b>No tienen ningún recordatorio registrado:</b> Rinaldi (6/11), Troncoso (6 y 11/11), Bartoli (9 y 12/11), Rocchetti (10/11), Hait (10/11), Amaya (16/11), Castelli (16/11), Bordes (17/11), Brandan (17/11), Vivanco (25/11, mañana) y Nuñez Cuervo (25/11, mañana).</p>
+<p>9 de esos contactos no tienen ninguna conversación de WhatsApp en GHL, así que el contacto con el paciente pasa por otro número o por teléfono. Además, ninguna de las 28 cirugías del período fue marcada como "asistió": todas siguen en "confirmada".</p>
+
+<h2>3 · Turnos que no entraron al workflow</h2>
+<table><tr><th>Turno</th><th>Paciente</th><th>Observación</th></tr>
+<tr><td>12/11 17:00 Meso</td><td>Suriano Marisa / Antonelli Marcelo</td><td>Los dos turnos están cargados en un mismo contacto, duplicados.</td></tr>
+<tr><td>14/11 11:30 Meso</td><td>Cuenca Marcelo</td><td>Turno duplicado: dos citas iguales creadas con 2 segundos de diferencia.</td></tr>
+<tr><td>14/11 11:15 Meso</td><td>Rosa Jonatan</td><td>Faltó.</td></tr>
+<tr><td>24/11 19:15 Meso</td><td>Krol Sebastian</td><td>Turno de hoy, creado el 27/10.</td></tr>
+<tr><td>24/11 19:30 Meso</td><td>Albanesi Diego</td><td>Turno de hoy, creado el 16/11.</td></tr></table>
+<p>Ninguno de estos contactos tiene No Molestar activado. En dos de los casos el turno está duplicado. La API pública no muestra el historial de inscripciones de los workflows, así que la causa exacta hay que confirmarla en <i>WF 02 - Recordatorios → Historial de inscripciones</i>.</p>
+
+<h2>Recomendaciones</h2>
+<ol>
+<li><b>Hoy:</b> mandarles el recordatorio a mano a Carrio, Corbould, Krol y Albanesi (turnos de hoy a la tarde), y a Vivanco y Nuñez Cuervo (cirugías de mañana).</li>
+<li>Subir el monto y el umbral de recarga automática de la billetera de la subcuenta (o dejar saldo de sobra) para que no llegue a cero en el horario de los recordatorios.</li>
+<li>Hacer que el aviso de las 08:00 del día del turno también salga cuando el recordatorio del día anterior falló. Hoy solo salió en 1 de los 7 casos fallidos.</li>
+<li>Agregar un recordatorio automático al calendario de Cirugías, o una tarea diaria para el equipo con las cirugías del día siguiente.</li>
+<li>Corregir el teléfono de Martinez Pey y Manno, y revisar los turnos duplicados (22 pares con mismo contacto y horario).</li>
+<li>Partir en dos mensajes el "Resumen de citas de mañana" cuando haya muchos turnos.</li>
+</ol>
+<p class="sub">Método: se descargaron 1.101 citas de los 5 calendarios y las conversaciones de 717 contactos. Para cada turno se buscó el recordatorio que menciona su fecha y se revisó su estado de entrega en WhatsApp. Los fallidos se consultaron uno por uno para leer el error.</p>
+</body></html>

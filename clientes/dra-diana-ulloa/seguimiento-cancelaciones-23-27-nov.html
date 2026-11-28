@@ -1,0 +1,173 @@
+<title>Seguimiento de cancelaciones · 23–27 nov</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: informe corto de una columna en el estilo de Invers; cifras arriba, tabla por tipo de paciente y detalle caso por caso. */
+:root {
+  --bg: #f2efe9; --grid: rgba(60, 50, 30, .05); --paper: #f8f6f2; --ink: #171614; --muted: #6d6a64; --line: #d9d4ca;
+  --good: #2f6a45; --good-bg: #e4efe7; --warn: #8a6a1f; --warn-bg: #f4ecd9; --chip: #171614; --chip-fg: #f8f6f2;
+  --sans: "Inter Tight", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #161513; --grid: rgba(255, 245, 225, .04); --paper: #1f1d1a; --ink: #ece8e1; --muted: #a39e95; --line: #35322d;
+  --good: #7fc79a; --good-bg: #1f3227; --warn: #e2c27a; --warn-bg: #352d1b; --chip: #ece8e1; --chip-fg: #161513; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #161513; --grid: rgba(255, 245, 225, .04); --paper: #1f1d1a; --ink: #ece8e1; --muted: #a39e95; --line: #35322d;
+  --good: #7fc79a; --good-bg: #1f3227; --warn: #e2c27a; --warn-bg: #352d1b; --chip: #ece8e1; --chip-fg: #161513; color-scheme: dark; }
+body { background-color: var(--bg); background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px); background-size: 44px 44px; color: var(--ink); font-family: var(--sans); font-size: 15px; line-height: 1.55; }
+.wrap { max-width: 860px; margin: 0 auto; padding-block: 40px 64px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 48px; }
+.mono { font-family: var(--mono); font-size: 11.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.top { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: baseline; }
+.logo { font-weight: 600; font-size: 20px; letter-spacing: -.02em; }
+h1 { font-size: clamp(32px, 6vw, 48px); font-weight: 600; letter-spacing: -.03em; line-height: 1.05; margin: 48px 0 12px; text-wrap: balance; }
+.lede { font-size: 18px; color: var(--muted); max-width: 56ch; margin: 0; }
+h2 { font-size: clamp(22px, 3.4vw, 28px); font-weight: 600; letter-spacing: -.02em; line-height: 1.15; margin: 8px 0 18px; text-wrap: balance; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap: 14px; }
+.stat { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; }
+.stat b { display: block; font-size: 38px; font-weight: 600; letter-spacing: -.03em; line-height: 1; font-variant-numeric: tabular-nums; }
+.stat span { display: block; color: var(--muted); font-size: 13.5px; margin-top: 10px; }
+.stat.good b { color: var(--good); }
+.tbl { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 14.5px; }
+th { font-family: var(--mono); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); font-weight: 400; text-align: left; padding: 10px; border-bottom: 1.5px solid var(--ink); white-space: nowrap; }
+td { padding: 11px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+td.n, th.n { text-align: right; }
+.pill { display: inline-block; font-size: 12px; padding: 2px 9px; border-radius: 999px; white-space: nowrap; }
+.pill.ok { color: var(--good); background: var(--good-bg); }
+.pill.team { color: var(--warn); background: var(--warn-bg); }
+.pill.none { color: var(--muted); border: 1px solid var(--line); }
+.box { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 20px 22px; }
+.box p { margin: 8px 0 0; }
+.list { display: grid; gap: 12px; margin-top: 12px; }
+.list p { margin: 0; }
+.list strong { color: var(--good); font-weight: 600; }
+.note { color: var(--muted); font-size: 13px; margin: 12px 0 0; }
+.strat { display: grid; gap: 0; background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 6px 22px; }
+.strat article { display: grid; grid-template-columns: 40px 1fr; gap: 10px; padding: 16px 0; border-bottom: 1px solid var(--line); }
+.strat article:last-child { border-bottom: none; }
+.strat .mono { padding-top: 4px; }
+.strat h3 { margin: 0 0 4px; font-size: 16.5px; font-weight: 600; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.strat p { margin: 0; color: var(--ink); opacity: .88; }
+.chip { font-family: var(--mono); font-size: 10px; letter-spacing: .08em; padding: 3px 8px; border-radius: 5px; background: var(--chip); color: var(--chip-fg); font-weight: 500; }
+.chip.out { background: transparent; color: var(--ink); border: 1px solid var(--ink); }
+.alert { background: var(--warn-bg); border: 1.5px solid var(--warn); border-radius: 12px; padding: 20px 22px; }
+.alert h3 { margin: 6px 0 8px; font-size: 22px; letter-spacing: -.01em; }
+.alert p { margin: 8px 0 0; }
+.foot { display: flex; justify-content: space-between; border-top: 1px solid var(--line); padding-top: 14px; }
+</style>
+
+<div class="wrap">
+  <section>
+    <div class="top"><span class="logo">invers.</span><span class="mono">Dra. Diana Ulloa · 27 nov 2026</span></div>
+    <h1>Seguimiento de cancelaciones</h1>
+    <p class="lede">Citas canceladas o sin asistencia de la semana del 23 al 27 de noviembre: cuántas eran de pacientes nuevos y antiguos, y a cuántas les llegó un seguimiento.</p>
+  </section>
+
+  <section>
+    <span class="mono">Resumen</span>
+    <h2>Todos los pacientes nuevos que cancelaron o no llegaron recibieron seguimiento</h2>
+    <div class="stats">
+      <div class="stat"><b>16</b><span>citas canceladas o sin asistencia en la semana</span></div>
+      <div class="stat"><b>12</b><span>de pacientes nuevos (valoración)</span></div>
+      <div class="stat"><b>4</b><span>de pacientes antiguos (tratamiento o control)</span></div>
+      <div class="stat good"><b>12 de 12</b><span>pacientes nuevos con seguimiento: 10 automático y 2 del equipo</span></div>
+    </div>
+  </section>
+
+  <section>
+    <span class="mono">Seguimiento por tipo de paciente</span>
+    <h2>Quién recibió qué</h2>
+    <div class="tbl"><table>
+      <thead><tr><th>Seguimiento</th><th class="n">Nuevos</th><th class="n">Antiguos</th><th class="n">Total</th></tr></thead>
+      <tbody>
+        <tr><td>Secuencia de cancelación (2 h, 24 h y 4 días)</td><td class="n">7</td><td class="n">0</td><td class="n">7</td></tr>
+        <tr><td>Mensaje de no-show</td><td class="n">3</td><td class="n">0</td><td class="n">3</td></tr>
+        <tr><td>Seguimiento del equipo por WhatsApp</td><td class="n">2</td><td class="n">2</td><td class="n">4</td></tr>
+        <tr><td>Sin seguimiento registrado</td><td class="n">0</td><td class="n">2</td><td class="n">2</td></tr>
+        <tr><td><b>Total</b></td><td class="n"><b>12</b></td><td class="n"><b>4</b></td><td class="n"><b>16</b></td></tr>
+      </tbody>
+    </table></div>
+    <p class="note">La secuencia sigue en curso para las cancelaciones de los últimos días: a algunas pacientes todavía les faltan los mensajes de las 24 horas o de los 4 días.</p>
+  </section>
+
+  <section>
+    <span class="mono">Caso por caso</span>
+    <h2>Pacientes nuevos (12)</h2>
+    <div class="tbl"><table>
+      <thead><tr><th>Paciente</th><th>Cita</th><th>Motivo</th><th>Seguimiento</th></tr></thead>
+      <tbody>
+        <tr><td>Marcela Molina</td><td>Lun 23 · Quito</td><td>"La agendaré en otro momento"</td><td><span class="pill ok">Secuencia completa</span></td></tr>
+        <tr><td>Marcela Vega</td><td>Mar 24 · Quito</td><td>Viaje</td><td><span class="pill ok">Secuencia completa</span></td></tr>
+        <tr><td>Doris Guzmán</td><td>Vie 27 · Quito</td><td>Viaje</td><td><span class="pill ok">Secuencia (2 de 3)</span> Respondió: "yo le escribo en cuanto tenga un espacio"</td></tr>
+        <tr><td>Sonia Basantes</td><td>Jue 26 · Quito</td><td>Reunión de trabajo</td><td><span class="pill ok">Secuencia (2 de 3)</span></td></tr>
+        <tr><td>Caty González</td><td>Vie 27 · Quito</td><td>El valor de la valoración</td><td><span class="pill ok">Secuencia (2 de 3)</span></td></tr>
+        <tr><td>Sandra Cabezas</td><td>Jue 26 · Quito</td><td>No lo indicó</td><td><span class="pill ok">Secuencia (1 de 3)</span></td></tr>
+        <tr><td>Amanda Orellana</td><td>Vie 27 · Quito</td><td>Se le propuso mover la cita</td><td><span class="pill ok">Secuencia (1 de 3)</span></td></tr>
+        <tr><td>Sulayna Carrión</td><td>Mar 24 · Quito</td><td>No llegó; escribió "mil disculpas"</td><td><span class="pill ok">Mensaje de no-show</span></td></tr>
+        <tr><td>Karen Acuña</td><td>Mié 25 · Valle</td><td>No llegó; se le había propuesto otra hora</td><td><span class="pill ok">Mensaje de no-show</span></td></tr>
+        <tr><td>Lisseth Cajas</td><td>Jue 26 · Quito</td><td>No llegó; la cita era para otra persona</td><td><span class="pill ok">Mensaje de no-show</span></td></tr>
+        <tr><td>Pilar Andrade</td><td>Lun 23 · Quito</td><td>Viaje fuera de la ciudad</td><td><span class="pill team">Equipo</span> "Le avisaré a mi regreso"</td></tr>
+        <tr><td>Patricia Meza</td><td>Mié 25 · Valle</td><td>Retraso y no encontró el consultorio</td><td><span class="pill team">Equipo</span> Pidió agendar en enero</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2 style="margin-top:32px">Pacientes antiguos (4)</h2>
+    <div class="tbl"><table>
+      <thead><tr><th>Paciente</th><th>Cita</th><th>Motivo</th><th>Seguimiento</th></tr></thead>
+      <tbody>
+        <tr><td>Paola Chávez</td><td>Mié 25 · Valle · bótox</td><td>Cambio de horario y retraso</td><td><span class="pill team">Equipo</span> <b>Reagendó para el 2 de diciembre</b></td></tr>
+        <tr><td>Andrea Chiquín</td><td>Mié 25 · Valle · láser</td><td>Reposo de 3 días</td><td><span class="pill team">Equipo</span> "Cuando guste buscamos una cita"</td></tr>
+        <tr><td>Edith y Fernando Ulloa</td><td>Lun 23 · Quito · control</td><td>No registrado</td><td><span class="pill none">Sin seguimiento</span></td></tr>
+        <tr><td>Patricia y Gina Ulloa</td><td>Lun 23 · Quito</td><td>No registrado</td><td><span class="pill none">Sin seguimiento</span></td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <span class="mono">Lo positivo</span>
+    <h2>El seguimiento ya está funcionando</h2>
+    <div class="box">
+      <div class="list">
+        <p><strong>Ningún paciente nuevo quedó sin contacto.</strong> Los 12 recibieron la secuencia de cancelación, el mensaje de no-show o un mensaje del equipo.</p>
+        <p><strong>La secuencia sale a tiempo.</strong> El primer mensaje llega 2 horas después de cancelar, el segundo a las 24 horas y el último a los 4 días.</p>
+        <p><strong>El equipo atiende los casos especiales.</strong> Avisó los retrasos antes de la cita y reagendó a Paola Chávez para el 2 de diciembre.</p>
+        <p><strong>Las pacientes responden.</strong> Doris Guzmán contestó al segundo mensaje y quedó en escribir cuando tenga espacio; Patricia Meza pidió agendar en enero.</p>
+      </div>
+    </div>
+    <div class="box" style="margin-top:14px">
+      <span class="mono">Para completar</span>
+      <p>Los pacientes antiguos no entran a la secuencia automática. Dos de los cuatro (los Ulloa) no tienen ningún contacto después de cancelar, y conviene registrar el motivo cuando el equipo cancela una cita.</p>
+    </div>
+  </section>
+
+  <section>
+    <span class="mono">Cómo bajar las cancelaciones</span>
+    <h2>Estrategias para que más pacientes lleguen a su cita</h2>
+    <div class="strat">
+      <article><span class="mono">01</span><div><h3>Cuidar las citas de pacientes nuevos <span class="chip out">CLÍNICA</span></h3><p>Esta semana, en 5 de las 16 cancelaciones hubo antes un cambio de horario o un retraso en la atención. Cuando la agenda de la doctora necesite ajustes, conviene mover primero las citas de pacientes que ya la conocen. Si hay que mover la cita de un paciente nuevo, lo ideal es llamarlo y ofrecerle otra opción en la misma llamada.</p></div></article>
+      <article><span class="mono">02</span><div><h3>Recordatorio de 24 horas que pida respuesta <span class="chip">INVERS</span></h3><p>El recordatorio dice <i>"Le escribo para confirmar su asistencia a su cita de mañana… Le esperamos"</i>. Desde el 15 de noviembre se envió a 55 citas: 31 confirmaron, 6 pidieron cambiar o cancelar y 18 no respondieron. Agregar al final <i>"Por favor respóndanos CONFIRMO, o CAMBIAR si necesita otro horario"</i> ayuda a saber a tiempo quién viene.</p></div></article>
+      <article><span class="mono">03</span><div><h3>Unificar el texto de ubicación <span class="chip out">CLÍNICA + INVERS</span></h3><p>Desde octubre, 90 personas preguntaron por la dirección o cómo llegar. Estos son los textos que reciben hoy:</p>
+        <div class="tbl" style="margin-top:10px"><table>
+          <thead><tr><th>Mensaje</th><th>Qué dice hoy</th><th>Qué ajustar</th></tr></thead>
+          <tbody>
+            <tr><td>Confirmación al agendar · Quito</td><td>"Dirección: Paris N42-135 y, 170501 Quito"</td><td>Completar "y Luis Pasteur" y agregar edificio, piso, referencia y mapa.</td></tr>
+            <tr><td>Confirmación al agendar · Valle</td><td>"Av. San Luis e Isla Isabela, Edificio Dinalco, primer piso"</td><td>Confirmar el piso (el equipo indica segundo piso) y agregar el mapa.</td></tr>
+            <tr><td>Recordatorio de 24 horas</td><td>Enlace g.co/kgs (desde el 13 de noviembre)</td><td>Sumar edificio, piso y a quién preguntar, y usar un enlace de Google Maps.</td></tr>
+            <tr><td>Recordatorio del mismo día · Quito</td><td>"Paris N42-135 y (Av. Amazonas)"</td><td>Completar la dirección y quitar la referencia a la Av. Amazonas.</td></tr>
+            <tr><td>Recordatorio del mismo día · Valle</td><td>"Edif. Dinalco, Piso 1"</td><td>Confirmar el piso.</td></tr>
+            <tr><td>Respuesta del asistente cuando preguntan la dirección · Quito</td><td>"Estamos en Quito Norte, en el Edificio American Red, calle París N42-135 y Luis Pasteur, cerca de la Av. Amazonas 😊 Aquí puede ver la ubicación: https://g.co/kgs/8Zm8Zj2"</td><td>Está completo. Solo cambiar el enlace por uno de Google Maps y agregar el piso.</td></tr>
+            <tr><td>Respuesta del asistente cuando preguntan la dirección · Valle</td><td>"En el Valle de los Chillos estamos en la Av. San Luis e Isla Isabela, Edificio Dinalco, primer piso 😊 Ubicación: https://g.co/kgs/aVhBmx"</td><td>Confirmar el piso y cambiar el enlace por uno de Google Maps.</td></tr>
+            <tr><td>Respuestas en el chat · Valle</td><td>A veces "primer piso" (14 veces) y a veces "segundo piso" (15 veces)</td><td>Usar siempre el mismo piso que los mensajes automáticos.</td></tr>
+          </tbody>
+        </table></div>
+        <p style="margin-top:10px"><b>Sobre el enlace:</b> los enlaces g.co/kgs abren la ficha de búsqueda de Google, no el mapa. Conviene usar el enlace que da Google Maps al tocar Compartir (maps.app.goo.gl/…), que abre directo la navegación en el celular.</p>
+        <p style="margin-top:10px">Propuesta: un solo texto por sede, igual en todos los mensajes, con dirección completa, nombre del edificio, piso, una referencia visible y el enlace de Maps. Por ejemplo para Quito: <i>"Paris N42-135 y Luis Pasteur, edificio American Red (frente a una mecánica de motos), piso X. Al llegar, escríbanos por aquí y le ayudamos a subir. 📍 Google Maps: maps.app.goo.gl/… (enlace de la sede)"</i>. También ayuda avisar en la recepción del edificio el nombre del consultorio.</p>
+      </div></article>
+      <article><span class="mono">04</span><div><h3>Valoraciones en la mañana y los sábados <span class="chip out">CLÍNICA</span></h3><p>Antes de las 13 h asiste el 50%; desde las 15 h, el 12%. La tarde puede quedar para retoques, controles y láser de pacientes que ya conocen a la doctora.</p></div></article>
+      <article><span class="mono">05</span><div><h3>Llamar <span class="chip out">CLÍNICA</span></h3><p>Que recepción llame el mismo día a quien cancela sin elegir otra fecha, a quien no llegó y a quien no respondió el recordatorio de 24 horas. Una llamada recupera más que otro mensaje, sobre todo con los pacientes antiguos, que hoy no reciben seguimiento automático.</p></div></article>
+    </div>
+  </section>
+
+  <div class="foot"><span class="mono">Invers · invers.ai</span><span class="mono">Fuente: SmartInvers CRM al 27 nov</span></div>
+</div>

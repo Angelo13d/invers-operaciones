@@ -1,0 +1,204 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Implante sin compra · Capilea Caballito</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: informe de una columna con cuadrícula de fondo; cada sección numerada como en el informe de Invers. */
+:root {
+  --bg: #f2efe9; --grid: rgba(60, 50, 30, .05); --paper: #f8f6f2; --ink: #171614; --muted: #6d6a64; --line: #d9d4ca;
+  --bar: #171614; --track: #e6e1d8; --good: #2f6a45; --bad: #9a3328; --chip: #171614; --chip-fg: #f8f6f2;
+  --sans: "Inter Tight", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #161513; --grid: rgba(255, 245, 225, .04); --paper: #1f1d1a; --ink: #ece8e1; --muted: #a39e95; --line: #35322d;
+  --bar: #ece8e1; --track: #2e2b27; --good: #7fc79a; --bad: #ec8f84; --chip: #ece8e1; --chip-fg: #161513; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #161513; --grid: rgba(255, 245, 225, .04); --paper: #1f1d1a; --ink: #ece8e1; --muted: #a39e95; --line: #35322d;
+  --bar: #ece8e1; --track: #2e2b27; --good: #7fc79a; --bad: #ec8f84; --chip: #ece8e1; --chip-fg: #161513; color-scheme: dark; }
+body { background-color: var(--bg); background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px); background-size: 44px 44px; color: var(--ink); font-family: var(--sans); font-size: 15px; line-height: 1.55; }
+.wrap { max-width: 860px; margin: 0 auto; padding-block: 40px 72px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 72px; }
+.mono { font-family: var(--mono); font-size: 11.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.logo { font-weight: 600; font-size: 20px; letter-spacing: -.02em; }
+h1 { font-size: clamp(38px, 7vw, 60px); font-weight: 600; letter-spacing: -.035em; line-height: 1.02; margin: 90px 0 18px; text-wrap: balance; }
+.lede { font-size: 19px; color: var(--muted); max-width: 52ch; margin: 0; }
+.meta { border-top: 1.5px solid var(--ink); margin-top: 48px; padding-top: 18px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap: 18px; }
+.meta b { display: block; font-weight: 600; margin-top: 6px; }
+.meta span { color: var(--muted); font-size: 13.5px; }
+.box { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 22px 24px; }
+.box p { margin: 8px 0 0; }
+h2 { font-size: clamp(24px, 3.6vw, 30px); font-weight: 600; letter-spacing: -.02em; line-height: 1.15; margin: 8px 0 22px; text-wrap: balance; }
+h3 { font-size: 17px; font-weight: 600; margin: 32px 0 12px; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 14px; }
+.stat { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 20px 22px; }
+.stat b { display: block; font-size: 40px; font-weight: 600; letter-spacing: -.03em; line-height: 1; font-variant-numeric: tabular-nums; }
+.stat span { display: block; color: var(--muted); font-size: 13.5px; margin-top: 10px; }
+.causes { margin-top: 28px; display: grid; }
+.cause { display: grid; grid-template-columns: 44px 1fr; gap: 4px 12px; padding: 18px 0; border-bottom: 1px solid var(--line); }
+.cause .mono { padding-top: 3px; }
+.cause h4 { margin: 0; font-size: 17px; font-weight: 600; }
+.cause p { grid-column: 2; margin: 0; color: var(--ink); opacity: .85; }
+.works { margin-top: 28px; }
+.works .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 16px 28px; margin-top: 14px; }
+.works .grid p { margin: 0; }
+.works strong { color: var(--good); font-weight: 600; }
+.bars { display: grid; gap: 12px; margin-top: 14px; }
+.bar { display: grid; grid-template-columns: minmax(110px, 150px) 1fr 52px; gap: 14px; align-items: center; font-size: 14.5px; }
+.bar .t { height: 16px; background: var(--track); border-radius: 3px; overflow: hidden; }
+.bar .f { height: 100%; background: var(--bar); border-radius: 3px; }
+.bar b { text-align: right; font-variant-numeric: tabular-nums; }
+.bar small { color: var(--muted); font-size: 12px; font-weight: 400; }
+.foot-note { color: var(--muted); font-size: 13px; margin: 14px 0 0; }
+.tbl { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 14.5px; }
+th { font-family: var(--mono); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); font-weight: 400; text-align: left; padding: 10px 10px; border-bottom: 1.5px solid var(--ink); white-space: nowrap; }
+td { padding: 12px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+td.n, th.n { text-align: right; }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 16px; }
+.kv { display: grid; }
+.kv div { display: flex; justify-content: space-between; gap: 12px; padding: 11px 10px; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+.kv .hi { font-weight: 600; }
+.quotes { display: grid; gap: 12px; margin-top: 10px; }
+.quotes q { display: block; border-left: 3px solid var(--ink); padding-left: 14px; font-style: italic; quotes: "\201C" "\201D"; }
+.plan { display: grid; gap: 18px; }
+.plan .box h3 { margin: 0 0 6px; display: flex; justify-content: space-between; gap: 12px; align-items: center; }
+.chip { font-family: var(--mono); font-size: 10.5px; letter-spacing: .1em; padding: 4px 9px; border-radius: 5px; background: var(--chip); color: var(--chip-fg); font-weight: 500; }
+.chip.out { background: transparent; color: var(--ink); border: 1px solid var(--ink); }
+.step { display: grid; grid-template-columns: 36px 1fr; gap: 2px 10px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.step:last-child { border-bottom: none; }
+.step p { margin: 0; }
+.step .who { grid-column: 2; margin-top: 4px; }
+.bad { color: var(--bad); font-weight: 500; } .good { color: var(--good); font-weight: 500; }
+.checklist { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 10px; }
+.checklist li { display: flex; gap: 10px; align-items: flex-start; }
+.checklist li::before { content: ""; flex: none; width: 14px; height: 14px; border: 1.5px solid var(--ink); border-radius: 3px; margin-top: 4px; }
+.big { font-size: 20px; line-height: 1.45; margin: 8px 0 0; }
+.pagefoot { display: flex; justify-content: space-between; border-top: 1px solid var(--line); padding-top: 14px; }
+
+.seg .lead, .lead2 { color: var(--muted); margin: 0 0 6px; }
+td.nm { font-weight: 600; }
+td.d { font-family: var(--mono); font-size: 12.5px; color: var(--muted); white-space: nowrap; }
+.pill { display:inline-block; vertical-align: middle; font-family: var(--mono); font-size: 12px; letter-spacing:.06em; padding: 2px 9px; border-radius: 99px; background: var(--chip); color: var(--chip-fg); }
+ol.acts { padding-left: 20px; display:grid; gap: 10px; margin: 0; }
+</style></head><body><div class="wrap">
+<header><div class="top"><span class="logo">Invers</span><span class="mono">Auditoría · 19 nov 2026</span></div>
+<h1>Implante: atendidos que todavía no compraron</h1>
+<p class="lede">Capilea Caballito. Quiénes fueron a la consulta de diagnóstico, mostraron interés en el implante y no lo compraron, y en qué quedó cada uno.</p>
+<div class="meta"><div><span>Sede</span><b>Capilea Caballito</b></div><div><span>Período con datos en GHL</span><b>19 ago – 18 nov 2026</b></div><div><span>Fuentes</span><b>Citas, oportunidades y WhatsApp</b></div></div></header>
+<section><span class="mono">01 · Resumen</span><h2>Hay 82 personas interesadas en el implante que no compraron. 22 están cerca de cerrar.</h2>
+<div class="stats">
+<div class="stat"><b>335</b><span>personas fueron a la consulta de diagnóstico (revisación)</span></div>
+<div class="stat"><b>69</b><span>ya compraron: tienen cirugía FUE agendada o hecha, seña o prequirúrgico</span></div>
+<div class="stat"><b>82</b><span>mostraron interés en el implante y no compraron</span></div>
+<div class="stat"><b>22</b><span>de ellos ya tienen presupuesto, fecha o estudios en curso</span></div>
+</div>
+<div class="bars" style="margin-top:28px"><div class="bar"><span>Listos para cerrar</span><div class="t"><div class="f" style="width:26%"></div></div><b>12</b></div><div class="bar"><span>Presupuesto enviado, sin cierre</span><div class="t"><div class="f" style="width:21%"></div></div><b>10</b></div><div class="bar"><span>Interesados que lo postergaron</span><div class="t"><div class="f" style="width:23%"></div></div><b>11</b></div><div class="bar"><span>Objeción de precio</span><div class="t"><div class="f" style="width:4%"></div></div><b>2</b></div><div class="bar"><span>Candidatos sin respuesta al seguimiento</span><div class="t"><div class="f" style="width:100%"></div></div><b>47</b></div></div>
+<p class="foot-note">Las otras 177 personas que fueron a la consulta vinieron por un tratamiento (meso, PRP, dermopigmentación), el médico no les indicó implante o no hay ninguna señal de implante en su historial. Además, 7 figuran como atendidas pero no fueron (sección 08).</p></section>
+<section><span class="mono">02 · Hallazgos</span><h2>El seguimiento después de la consulta se corta</h2><div class="causes">
+<div class="cause"><span class="mono">A</span><h4>Conversaciones abiertas que quedaron sin respuesta</h4><p>Palavecino escribió "Y 2.400 dólares" el 7/11 y nadie le contestó. Bravo dijo "les aviso la semana que viene" el 22/10 y nadie lo volvió a llamar. Carlos Mena tenía un presupuesto de USD 2.000 y la conversación se cortó el 15/10.</p></div>
+<div class="cause"><span class="mono">B</span><h4>Hay un solo intento de seguimiento</h4><p>El mensaje de Yuli ("¿te quedó alguna duda sobre el implante?") sale una vez, alrededor de 7 días después de la consulta. A los 47 que no contestaron no se les volvió a escribir. Los 11 que dijeron "más adelante" tampoco tienen un recordatorio.</p></div>
+<div class="cause"><span class="mono">C</span><h4>El embudo de GHL no muestra lo que pasa</h4><p>No hay ninguna oportunidad en "Primera consulta realizada", "Presupuesto enviado" ni "En seguimiento". Todas quedan en "Consulta agendada" (256) o "Ganada" (61). Así no se puede ver quién tiene un presupuesto pendiente.</p></div>
+<div class="cause"><span class="mono">D</span><h4>La asistencia no se marca</h4><p>Las citas llegan desde el sistema externo y nunca pasan a "asistió": solo se marcan las ausencias y las cancelaciones. Encontramos 7 citas que figuran como confirmadas aunque el paciente avisó que no iba o no llegó. Por eso la asistencia se sacó cruzando la cita con la conversación.</p></div>
+</div></section><section class="seg"><span class="mono">03 · Prioridad 1</span><h2>Listos para cerrar <span class="pill">12</span></h2><p class="lead">Pidieron fecha, están haciendo los estudios prequirúrgicos o tienen fecha sin seña. Hay que llamarlos esta semana.</p>
+<div class="tbl"><table><thead><tr><th>Paciente</th><th>Consulta</th><th>Situación</th></tr></thead><tbody>
+<tr><td class="nm">Gus</td><td class="d">13/11</td><td>Vuelve el 24/11 a una 2ª consulta con el Dr. Keten para sacarse dudas.</td></tr>
+<tr><td class="nm">BORZONE JORGE</td><td class="d">06/11</td><td>Se le mandó link para órdenes prequirúrgicas (6/11).</td></tr>
+<tr><td class="nm">Ricardo</td><td class="d">04/11</td><td>Indicado laboratorio completo + prequirúrgicos + ECG un mes antes de la cirugía (4/11).</td></tr>
+<tr><td class="nm">Vallejos Miguel</td><td class="d">04/11</td><td>Quiere señar para el 22/12 en efectivo; se hace los estudios esta semana. Último mensaje 13/11.</td></tr>
+<tr><td class="nm">PD</td><td class="d">28/10</td><td>Cargó sus datos y recibió órdenes de estudios (28/10).</td></tr>
+<tr><td class="nm">URRELI CHRISTIAN</td><td class="d">27/10</td><td>Cargó datos y recibió órdenes de estudios (5/11): "¿Cómo seguimos?".</td></tr>
+<tr><td class="nm">Santiago Gonzalez (Mariano)</td><td class="d">26/10</td><td>Agendado para el 10/12, falta la seña. Trabado por el formato del presupuesto que pide OSDE para el reintegro.</td></tr>
+<tr><td class="nm">Chino Santi</td><td class="d">19/10</td><td>Quedó en escribir el 24/11 para reservar fecha de cirugía con seña.</td></tr>
+<tr><td class="nm">Gerardo</td><td class="d">22/09</td><td>"Se lo va a hacer, estamos viendo la fecha". Arranca medicación y meso en su ciudad antes del implante.</td></tr>
+<tr><td class="nm">rojas oscar</td><td class="d">18/09</td><td>Presupuesto del Dr. Keten + link para estudios prequirúrgicos (18/9). No volvió a escribir.</td></tr>
+<tr><td class="nm">Leborda Guillermo (Marian)</td><td class="d">10/09</td><td>Fecha estimativa diciembre (Dr. Calero). Se le mandó link para órdenes prequirúrgicas.</td></tr>
+<tr><td class="nm">Patricio</td><td class="d">27/08</td><td>Quiere avanzar; ya cotizó ECG+laboratorio. La clínica le pidió escribir en diciembre por la agenda 2027.</td></tr>
+</tbody></table></div></section><section class="seg"><span class="mono">04 · Prioridad 2</span><h2>Presupuesto enviado, sin cierre <span class="pill">10</span></h2><p class="lead">Recibieron el presupuesto y la conversación quedó ahí. En varios casos fue la clínica la que no siguió, no el paciente.</p>
+<div class="tbl"><table><thead><tr><th>Paciente</th><th>Consulta</th><th>Situación</th></tr></thead><tbody>
+<tr><td class="nm">Ugarte Martin (Mariano)</td><td class="d">17/11</td><td>Presupuesto enviado el 17/11.</td></tr>
+<tr><td class="nm">Martin</td><td class="d">04/11</td><td>Presupuesto de la Dra. (4/11). No respondió el seguimiento.</td></tr>
+<tr><td class="nm">Jorge Isola</td><td class="d">03/11</td><td>Recibió indicaciones pre y post operatorias (3/11). No respondió el seguimiento.</td></tr>
+<tr><td class="nm">GALVAN NICOLAS</td><td class="d">27/10</td><td>Se le mandó medicación indicada, incluida la de cirugía (27/10). No respondió el seguimiento.</td></tr>
+<tr><td class="nm">quintana matias</td><td class="d">20/10</td><td>Presupuesto del Dr. Calero (20/10): "lo veo más tarde". Sin seguimiento.</td></tr>
+<tr><td class="nm">Ds</td><td class="d">19/10</td><td>Presupuesto del Dr. Keten (19/10). Quería pagar mitad efectivo y mitad tarjeta en sus vacaciones.</td></tr>
+<tr><td class="nm">carlos mena</td><td class="d">06/10</td><td>Presupuesto USD 2.000 por zona frontal. La clínica preguntó fecha (15/10) y no respondió.</td></tr>
+<tr><td class="nm">Diego Zeida</td><td class="d">02/10</td><td>Pidió fechas y descuento en efectivo; las fechas no le servían porque viajaba. Dejó la puerta abierta.</td></tr>
+<tr><td class="nm">Palavecino Ezequiel Antonio</td><td class="d">11/09</td><td>Último mensaje del paciente: "Y 2.400 dólares" (7/11). Quedó sin respuesta.</td></tr>
+<tr><td class="nm">Bravo Alvaro</td><td class="d">25/08</td><td>Presupuesto USD 2.700, "les aviso la semana que viene" (22/10). Nadie lo volvió a contactar.</td></tr>
+</tbody></table></div></section><section class="seg"><span class="mono">05 · Prioridad 3</span><h2>Interesados que lo postergaron <span class="pill">11</span></h2><p class="lead">Dijeron que sí quieren, pero más adelante (por plata, fechas o porque están comparando). Necesitan un seguimiento programado.</p>
+<div class="tbl"><table><thead><tr><th>Paciente</th><th>Consulta</th><th>Situación</th></tr></thead><tbody>
+<tr><td class="nm">Fontana Matias</td><td class="d">05/11</td><td>"Estoy analizando ir directamente a implante".</td></tr>
+<tr><td class="nm">Toto Luciano</td><td class="d">04/11</td><td>"Me pareció genial todo"; planea hacerlo en los próximos meses.</td></tr>
+<tr><td class="nm">Martin Levach</td><td class="d">13/10</td><td>Está comparando con otras clínicas; se lo haría en marzo.</td></tr>
+<tr><td class="nm">Federico Herrero</td><td class="d">13/10</td><td>"En cuanto pueda me ocupo del tema".</td></tr>
+<tr><td class="nm">EMI ☯️</td><td class="d">07/10</td><td>Hace un tratamiento previo y después encara el implante (indicación de la Dra. Melina).</td></tr>
+<tr><td class="nm">Fabian</td><td class="d">02/10</td><td>"Por ahora estoy evaluando".</td></tr>
+<tr><td class="nm">Mario</td><td class="d">21/09</td><td>"Vamos a juntar el dinero para destinarlo al implante".</td></tr>
+<tr><td class="nm">Jorge Aletti</td><td class="d">15/09</td><td>"Por ahora no puedo hacerlo".</td></tr>
+<tr><td class="nm">Gustavo Rosen</td><td class="d">14/09</td><td>"Por ahora no estoy pensando en avanzar. Me contactaré más adelante".</td></tr>
+<tr><td class="nm">Campi Gonzalo</td><td class="d">25/08</td><td>"Estoy interesado pero no voy a hacer nada hasta el próximo año".</td></tr>
+<tr><td class="nm">Camposaragna Gonzalo Ezequiel</td><td class="d">24/08</td><td>"Implante pero más adelante". Hoy hace mesoterapia en la clínica.</td></tr>
+</tbody></table></div></section><section class="seg"><span class="mono">06 · Prioridad 4</span><h2>Objeción de precio <span class="pill">2</span></h2><p class="lead">Dijeron que no les alcanza para el presupuesto. Sirven para una oferta de financiación o en cuotas.</p>
+<div class="tbl"><table><thead><tr><th>Paciente</th><th>Consulta</th><th>Situación</th></tr></thead><tbody>
+<tr><td class="nm">JD</td><td class="d">20/10</td><td>Esperaba otro valor por ser solo entradas; dice que no puede pagarlo.</td></tr>
+<tr><td class="nm">Pablo</td><td class="d">28/09</td><td>"Muy caro el implante, no lo pagaría ni con 50% de descuento".</td></tr>
+</tbody></table></div></section><section class="seg"><span class="mono">07 · Prioridad 5</span><h2>Candidatos sin respuesta al seguimiento <span class="pill">47</span></h2><p class="lead">La clínica los trató como candidatos a implante (recibieron el mensaje de Yuli o consultaron por implante) y no contestaron. Hubo un solo intento.</p>
+<div class="tbl"><table><thead><tr><th>Paciente</th><th>Consulta</th><th>Situación</th></tr></thead><tbody>
+<tr><td class="nm">GUTIERREZ NESTOR</td><td class="d">13/11</td><td>La clínica lo trató como candidato a implante (seguimiento de Yuli). No respondió.</td></tr>
+<tr><td class="nm">Arturo Toledo</td><td class="d">13/11</td><td>Preguntó el costo aproximado del implante.</td></tr>
+<tr><td class="nm">Nico</td><td class="d">13/11</td><td>La clínica lo trató como candidato a implante (seguimiento de Yuli). No respondió.</td></tr>
+<tr><td class="nm">Rodrix Paredes</td><td class="d">13/11</td><td>La clínica lo trató como candidato a implante (seguimiento de Yuli). No respondió.</td></tr>
+<tr><td class="nm">Agus Musan</td><td class="d">04/11</td><td>La clínica lo trató como candidato a implante (seguimiento de Yuli). No respondió.</td></tr>
+<tr><td class="nm">N</td><td class="d">04/11</td><td>La clínica lo trató como candidato a implante (seguimiento de Yuli). No respondió.</td></tr>
+<tr><td class="nm">Juan</td><td class="d">02/11</td><td>Hizo varias preguntas sobre injerto en entradas antes de la consulta.</td></tr>
+<tr><td class="nm">Leandro Parisi</td><td class="d">30/10</td><td>La clínica lo trató como candidato a implante (seguimiento de Yuli). No respondió.</td></tr>
+<tr><td class="nm">𝒯𝒾𝓉𝒾 ✨</td><td class="d">27/10</td><td>La clínica lo trató como candidato a implante (seguimiento de Yuli). No respondió.</td></tr>
+<tr><td class="nm">Nahuel Ponce</td><td class="d">26/10</td><td>Ya hizo meso hace años; consultó cuánto cuesta un implante.</td></tr>
+<tr><td class="nm">Garcia Julio</td><td class="d">23/10</td><td>Consultó valores de implante de coronilla.</td></tr>
+<tr><td class="nm">Luis Carlos Carrillo</td><td class="d">22/10</td><td>Se le indicó laboratorio para tratamiento; no respondió el seguimiento.</td></tr>
+<tr><td class="nm">Rodolfo Rosales</td><td class="d">21/10</td><td>La clínica lo trató como candidato a implante (seguimiento de Yuli). No respondió.</td></tr>
+<tr><td class="nm">Nazer Jorge (Marian)</td><td class="d">20/10</td><td>Consulta online desde Chile.</td></tr>
+<tr><td class="nm">Fernando Benedetti</td><td class="d">20/10</td><td>Pidió consulta por implante, primera vez.</td></tr>
+<tr><td class="nm">alarcon padilla robert costtis</td><td class="d">19/10</td><td>La clínica lo trató como candidato a implante (seguimiento de Yuli). No respondió.</td></tr>
+<tr><td class="nm">dami</td><td class="d">16/10</td><td>La clínica lo trató como candidato a implante (seguimiento de Yuli). No respondió.</td></tr>
+<tr><td class="nm">Banegas Edgar Luis</td><td class="d">13/10</td><td>La clínica lo trató como candidato a implante (seguimiento de Yuli). No respondió.</td></tr>
+<tr><td class="nm">Leandro Perri</td><td class="d">09/10</td><td>La clínica lo trató como candidato a implante (seguimiento de Yuli). No respondió.</td></tr>
+<tr><td class="nm">Joaco</td><td class="d">08/10</td><td>La clínica lo trató como candidato a implante (seguimiento de Yuli). No respondió.</td></tr>
+<tr><td class="nm">Bleif Fernando</td><td class="d">06/10</td><td>La clínica lo trató como candidato a implante (seguimiento de Yuli). No respondió.</td></tr>
+<tr><td class="nm">Ariel</td><td class="d">06/10</td><td>Calvicie avanzada, 65 años; preguntó por FUE.</td></tr>
+<tr><td class="nm">Pato</td><td class="d">05/10</td><td>La clínica lo trató como candidato a implante (seguimiento de Yuli). No respondió.</td></tr>
+<tr><td class="nm">Walter Miguel</td><td class="d">02/10</td><td>La clínica lo trató como candidato a implante (seguimiento de Yuli). No respondió.</td></tr>
+<tr><td class="nm">Sebas H.</td><td class="d">01/10</td><td>La clínica lo trató como candidato a implante (seguimiento de Yuli). No respondió.</td></tr>
+<tr><td class="nm">Rivero Alberto</td><td class="d">29/09</td><td>La clínica lo trató como candidato a implante (seguimiento de Yuli). No respondió.</td></tr>
+<tr><td class="nm">Tato</td><td class="d">29/09</td><td>La clínica lo trató como candidato a implante (seguimiento de Yuli). No respondió.</td></tr>
+<tr><td class="nm">Juan José</td><td class="d">28/09</td><td>La clínica lo trató como candidato a implante (seguimiento de Yuli). No respondió.</td></tr>
+<tr><td class="nm">Angel Kassimatis</td><td class="d">25/09</td><td>La clínica lo trató como candidato a implante (seguimiento de Yuli). No respondió.</td></tr>
+<tr><td class="nm">Richardt Cristian</td><td class="d">24/09</td><td>Lo atendió el equipo del Dr. Calero (solo consultas de implante).</td></tr>
+<tr><td class="nm">Calabrese Rodolfo</td><td class="d">22/09</td><td>La clínica lo trató como candidato a implante (seguimiento de Yuli). No respondió.</td></tr>
+<tr><td class="nm">Martin</td><td class="d">22/09</td><td>La clínica lo trató como candidato a implante (seguimiento de Yuli). No respondió.</td></tr>
+<tr><td class="nm">Jorge V ✨</td><td class="d">18/09</td><td>La clínica lo trató como candidato a implante (seguimiento de Yuli). No respondió.</td></tr>
+<tr><td class="nm">Desiderio Romero</td><td class="d">18/09</td><td>La clínica lo trató como candidato a implante (seguimiento de Yuli). No respondió.</td></tr>
+<tr><td class="nm">Gastongh</td><td class="d">17/09</td><td>La clínica lo trató como candidato a implante (seguimiento de Yuli). No respondió.</td></tr>
+<tr><td class="nm">Martin Iraci</td><td class="d">14/09</td><td>La clínica lo trató como candidato a implante (seguimiento de Yuli). No respondió.</td></tr>
+<tr><td class="nm">Fede Schopsitz ⚖️</td><td class="d">11/09</td><td>La clínica lo trató como candidato a implante (seguimiento de Yuli). No respondió.</td></tr>
+<tr><td class="nm">Carlos</td><td class="d">09/09</td><td>Preguntó si podía hacerse el trasplante con 1 millón.</td></tr>
+<tr><td class="nm">Alan</td><td class="d">03/09</td><td>La clínica lo trató como candidato a implante (seguimiento de Yuli). No respondió.</td></tr>
+<tr><td class="nm">Kari</td><td class="d">02/09</td><td>La clínica lo trató como candidato a implante (seguimiento de Yuli). No respondió.</td></tr>
+<tr><td class="nm">Pisella Franco</td><td class="d">24/08</td><td>Pidió precio de implante antes de la consulta (USD 2.100–2.600).</td></tr>
+<tr><td class="nm">Nico</td><td class="d">24/08</td><td>La clínica lo trató como candidato a implante (seguimiento de Yuli). No respondió.</td></tr>
+<tr><td class="nm">Bismark</td><td class="d">24/08</td><td>La clínica lo trató como candidato a implante (seguimiento de Yuli). No respondió.</td></tr>
+<tr><td class="nm">Ceballes Federico</td><td class="d">20/08</td><td>La clínica lo trató como candidato a implante (seguimiento de Yuli). No respondió.</td></tr>
+<tr><td class="nm">Augusto</td><td class="d">20/08</td><td>Consulta por video; dijo que le quedó claro.</td></tr>
+<tr><td class="nm">Maxi Simes</td><td class="d">19/08</td><td>La clínica lo trató como candidato a implante (seguimiento de Yuli). No respondió.</td></tr>
+<tr><td class="nm">PhD Marcelo Lobosco</td><td class="d">19/08</td><td>La clínica lo trató como candidato a implante (seguimiento de Yuli). No respondió.</td></tr>
+</tbody></table></div></section><section><span class="mono">08 · Aparte</span><h2>Figuran como atendidos, pero no fueron</h2><p class="lead2">Todos consultaron por implante. No están en la lista de arriba, pero conviene reagendarlos.</p>
+<div class="tbl"><table><thead><tr><th>Paciente</th><th>Turno</th><th>Qué pasó</th></tr></thead><tbody><tr><td class="nm">Gabriela Maeda</td><td class="d">24/08</td><td>Avisó que no llegaba</td></tr><tr><td class="nm">JuL!£T🦋...</td><td class="d">01/09</td><td>Avisó que no llegaba (se quedó sin trabajo)</td></tr><tr><td class="nm">Perez Rodrigo</td><td class="d">14/09</td><td>La clínica le canceló ese día</td></tr><tr><td class="nm">Daniel Fiorot</td><td class="d">21/09</td><td>La clínica le escribió "olvidaste venir"</td></tr><tr><td class="nm">Karu</td><td class="d">07/10</td><td>No hay confirmación de que haya llegado</td></tr><tr><td class="nm">Facundo Pallarols</td><td class="d">12/11</td><td>No fue (reconoce haber faltado)</td></tr><tr><td class="nm">martín</td><td class="d">16/11</td><td>Pidió reprogramar</td></tr></tbody></table></div></section>
+<section><span class="mono">09 · Próximos pasos</span><h2>Qué hacer esta semana</h2><div class="box"><ol class="acts">
+<li><b>Hoy:</b> contestarle a Palavecino y llamar a Vallejos (quiere señar para el 22/12), a Santiago González (le falta la seña para el 10/12) y a Bravo.</li>
+<li><b>24/11:</b> Santiago Álvarez ("Chino Santi") quedó en escribir ese día para reservar la fecha con seña. Si no escribe, llamarlo.</li>
+<li>Mover a los 22 de prioridad 1 y 2 a "Presupuesto enviado" o "En seguimiento" en el Embudo 1, para que no se pierdan.</li>
+<li>Sumar un segundo y un tercer mensaje automático para los que no contestan el de Yuli (por ejemplo, a los 7 y a los 21 días).</li>
+<li>Agendar recordatorios para los que dijeron "más adelante" (diciembre, marzo, el año que viene) y armar una propuesta de financiación para los que dijeron que es caro.</li>
+</ol></div>
+<p class="foot-note">La lista con teléfonos y el link a cada contacto de GHL está en data/reportes/caballito-implante-sin-compra-2026-11-19.csv (esa carpeta no se sube a git).</p></section>
+</div></body></html>

@@ -1,0 +1,496 @@
+<title>Agentes IA Capilea Belgrano</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: columna de lectura de 1080px; arriba el enrutamiento por etiqueta, luego comparativa, dos flujos lado a lado, ejemplos y puntos a revisar. Ámbar = Leads (captación), verde azulado = Pacientes (seguimiento). */
+:root{
+  --bg:#f6f7f8; --surface:#ffffff; --ink:#18212b; --muted:#5b6672; --line:#dde2e7;
+  --leads:#b8650f; --leads-soft:#fbefe0; --leads-line:#efcfa6;
+  --pac:#0e7468; --pac-soft:#e0f2ef; --pac-line:#a9d9d1;
+  --warn:#a3361f; --warn-soft:#fbe9e4;
+  --chat-in:#ffffff; --chat-out:#dcf3e4; --chat-bg:#ece7df;
+  --display:"Manrope", "Segoe UI", system-ui, sans-serif;
+  --body:"Inter", "Segoe UI", system-ui, sans-serif;
+  --mono:"JetBrains Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#11161b; --surface:#192028; --ink:#e8edf1; --muted:#9aa6b1; --line:#2c3640;
+  --leads:#f0a453; --leads-soft:#33261a; --leads-line:#5c4127;
+  --pac:#4cc5b3; --pac-soft:#15302c; --pac-line:#245a52;
+  --warn:#f08a70; --warn-soft:#3a201b;
+  --chat-in:#222b34; --chat-out:#1d3a2b; --chat-bg:#161c21;
+  color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#11161b; --surface:#192028; --ink:#e8edf1; --muted:#9aa6b1; --line:#2c3640;
+  --leads:#f0a453; --leads-soft:#33261a; --leads-line:#5c4127;
+  --pac:#4cc5b3; --pac-soft:#15302c; --pac-line:#245a52;
+  --warn:#f08a70; --warn-soft:#3a201b;
+  --chat-in:#222b34; --chat-out:#1d3a2b; --chat-bg:#161c21;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.55;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));padding-block:40px 64px}
+.wrap{max-width:1080px;margin:0 auto;display:flex;flex-direction:column;gap:56px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;letter-spacing:-0.01em}
+h1{font-size:clamp(28px,4.4vw,42px);font-weight:800;line-height:1.1}
+h2{font-size:24px;font-weight:700}
+h3{font-size:17px;font-weight:700}
+p{margin:0}
+.eyebrow{font-family:var(--display);font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.lede{color:var(--muted);max-width:68ch;font-size:16px}
+section{display:flex;flex-direction:column;gap:20px}
+.sec-head{display:flex;flex-direction:column;gap:6px}
+.tag{font-family:var(--mono);font-size:12.5px;padding:2px 8px;border-radius:6px;white-space:nowrap;border:1px solid}
+.tag.l{background:var(--leads-soft);color:var(--leads);border-color:var(--leads-line)}
+.tag.p{background:var(--pac-soft);color:var(--pac);border-color:var(--pac-line)}
+.tag.n{background:var(--surface);color:var(--muted);border-color:var(--line)}
+
+/* Header */
+header{display:flex;flex-direction:column;gap:14px}
+.meta{display:flex;flex-wrap:wrap;gap:8px 18px;color:var(--muted);font-size:13px}
+.meta b{color:var(--ink);font-weight:600}
+
+/* Enrutamiento */
+.route{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:28px 20px;display:flex;flex-direction:column;align-items:center;gap:0;overflow-x:auto}
+.rnode{border:1.5px solid var(--line);background:var(--bg);border-radius:10px;padding:10px 18px;font-weight:600;text-align:center;max-width:360px}
+.rdec{border:1.5px dashed var(--ink);background:var(--surface);border-radius:999px;padding:12px 22px;font-family:var(--display);font-weight:700;text-align:center}
+.vline{width:2px;height:26px;background:var(--line)}
+.rsplit{display:grid;grid-template-columns:1fr 1fr;gap:20px;width:100%;max-width:760px;position:relative;padding-top:26px}
+.rsplit::before{content:"";position:absolute;top:0;left:25%;right:25%;height:2px;background:var(--line)}
+.rbranch{display:flex;flex-direction:column;align-items:center;gap:0;min-width:0;position:relative}
+.rbranch::before{content:"";position:absolute;top:-26px;left:50%;width:2px;height:26px;background:var(--line)}
+.rlabel{font-size:13px;color:var(--muted);text-align:center;padding:4px 0 10px}
+.rlabel b{color:var(--ink)}
+.agent{border-radius:12px;padding:16px 18px;width:100%;display:flex;flex-direction:column;gap:6px;border:1.5px solid}
+.agent.l{background:var(--leads-soft);border-color:var(--leads-line)}
+.agent.p{background:var(--pac-soft);border-color:var(--pac-line)}
+.agent .who{font-family:var(--display);font-weight:800;font-size:17px}
+.agent.l .who{color:var(--leads)} .agent.p .who{color:var(--pac)}
+.agent p{font-size:14px;color:var(--ink)}
+.rdec.small{font-size:13.5px;padding:10px 16px;max-width:100%}
+.rsplit.inner{max-width:none;gap:12px}
+.agent.n{background:var(--bg);border-color:var(--line);border-style:dashed}
+.agent.n .who{color:var(--muted)}
+.rule .arrow.n{color:var(--muted)}
+.rules{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.rule{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:8px;font-size:14px}
+.rule .tags{display:flex;flex-wrap:wrap;gap:6px}
+.rule .arrow{font-weight:700;font-family:var(--display)}
+.rule .arrow.l{color:var(--leads)} .rule .arrow.p{color:var(--pac)}
+.note{font-size:13.5px;color:var(--muted);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.note b{color:var(--ink)}
+
+/* Comparativa */
+.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;min-width:640px;font-size:14px}
+th,td{text-align:left;vertical-align:top;padding:12px 16px;border-bottom:1px solid var(--line)}
+tr:last-child td{border-bottom:0}
+thead th{font-family:var(--display);font-size:13px;letter-spacing:.04em;text-transform:uppercase}
+thead th.l{color:var(--leads)} thead th.p{color:var(--pac)}
+tbody th{font-weight:600;color:var(--muted);width:22%;font-size:13.5px}
+td.diff{position:relative}
+
+/* Flujos */
+.flows{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}
+.flow{border-radius:14px;padding:22px 18px;display:flex;flex-direction:column;gap:0;border:1px solid var(--line);background:var(--surface);min-width:0}
+.flow-head{display:flex;flex-direction:column;gap:4px;padding-bottom:18px}
+.flow.l .flow-head h3{color:var(--leads)} .flow.p .flow-head h3{color:var(--pac)}
+.flow-head p{font-size:13.5px;color:var(--muted)}
+.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:0}
+.step{position:relative;padding:0 0 18px 34px}
+.step::before{content:"";position:absolute;left:11px;top:22px;bottom:0;width:2px;background:var(--line)}
+.step:last-child{padding-bottom:0}
+.step:last-child::before{display:none}
+.dot{position:absolute;left:0;top:0;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-family:var(--display);font-size:12px;font-weight:800;color:var(--surface)}
+.flow.l .dot{background:var(--leads)} .flow.p .dot{background:var(--pac)}
+.step.dec .dot{background:var(--surface);border:2px dashed var(--ink);color:var(--ink)}
+.step h4{margin:0 0 3px;font-family:var(--display);font-size:15px;font-weight:700}
+.step p{font-size:14px;color:var(--muted)}
+.quote{margin-top:6px;font-size:13.5px;border-left:3px solid;padding:6px 10px;border-radius:0 8px 8px 0;color:var(--ink)}
+.flow.l .quote{border-color:var(--leads);background:var(--leads-soft)}
+.flow.p .quote{border-color:var(--pac);background:var(--pac-soft)}
+.forks{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.fork{border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px;background:var(--bg)}
+.fork b{display:block;font-size:12px;letter-spacing:.04em;text-transform:uppercase;margin-bottom:2px}
+.fork.yes b{color:var(--pac)} .fork.no b{color:var(--muted)} .fork.stop b{color:var(--warn)}
+.flow.l .fork.yes b{color:var(--leads)}
+.side{margin-top:20px;border-top:1px dashed var(--line);padding-top:16px;display:flex;flex-direction:column;gap:10px}
+.side .eyebrow{font-size:11px}
+.side ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
+.side li{font-size:13.5px;display:grid;grid-template-columns:110px 1fr;gap:10px}
+.side li span:first-child{font-weight:600}
+
+/* Chats de ejemplo */
+.chats{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.chat{border-radius:14px;overflow:hidden;border:1px solid var(--line);display:flex;flex-direction:column;min-width:0}
+.chat-top{padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-family:var(--display);font-weight:700;font-size:14px;color:#fff}
+.chat.l .chat-top{background:var(--leads)} .chat.p .chat-top{background:var(--pac)}
+:root[data-theme="dark"] .chat-top{color:#11161b}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .chat-top{color:#11161b}}
+.chat-top small{font-family:var(--body);font-weight:500;opacity:.9;font-size:12px}
+.chat-body{background:var(--chat-bg);padding:16px;display:flex;flex-direction:column;gap:8px;flex:1}
+.msg{max-width:84%;padding:8px 11px;border-radius:10px;font-size:14px;line-height:1.45;box-shadow:0 1px 0 rgba(0,0,0,.06)}
+.msg.in{background:var(--chat-in);align-self:flex-start;border-top-left-radius:2px}
+.msg.out{background:var(--chat-out);align-self:flex-end;border-top-right-radius:2px}
+.sys{align-self:center;font-size:12px;color:var(--muted);background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:3px 10px;text-align:center}
+.disclaimer{font-size:13px;color:var(--muted)}
+
+/* Config y hallazgos */
+.cfg{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.cfg div{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:4px}
+.cfg b{font-family:var(--display);font-size:18px;font-variant-numeric:tabular-nums}
+.cfg span{font-size:13px;color:var(--muted)}
+.finds{display:flex;flex-direction:column;gap:12px;margin:0;padding:0;list-style:none}
+.find{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--warn);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:4px}
+.find.info{border-left-color:var(--muted)}
+.find h4{margin:0;font-family:var(--display);font-size:15px}
+.find p{font-size:14px;color:var(--muted)}
+.find .who{display:flex;gap:6px;flex-wrap:wrap}
+footer{font-size:12.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:16px}
+
+@media (max-width:820px){
+  .flows,.chats{grid-template-columns:1fr}
+  .rules{grid-template-columns:1fr}
+  .rsplit.inner{grid-template-columns:1fr}
+  .cfg{grid-template-columns:1fr 1fr}
+}
+@media (max-width:520px){
+  .rsplit{grid-template-columns:1fr;padding-top:0}
+  .rsplit::before,.rbranch::before{display:none}
+  .rbranch{padding-top:18px}
+  .forks{grid-template-columns:1fr}
+  .side li{grid-template-columns:1fr;gap:2px}
+  .cfg{grid-template-columns:1fr}
+}
+</style>
+
+<div class="wrap">
+
+<header>
+  <span class="eyebrow">Capilea Belgrano · WhatsApp · Conversation AI de GHL</span>
+  <h1>Cómo trabajan los dos agentes de WhatsApp</h1>
+  <p class="lede">Capilea Belgrano tiene dos asistentes de texto, los dos con el nombre de Camila. El agente <b>Leads</b> atiende a quien escribe por primera vez y lo lleva a una consulta de diagnóstico sin cargo. El agente <b>Pacientes</b> atiende a quien ya se trata en la clínica: responde sus dudas y solo agenda cuando el paciente lo pide.</p>
+  <div class="meta">
+    <span>Agente Leads: <b>AGENTE TEXTO CAPILEA - LEADS</b></span>
+    <span>Agente Pacientes: <b>AGENTE TEXTO CAPILEA - PACIENTES</b></span>
+    <span>Revisado: <b>11 nov 2026</b></span>
+  </div>
+</header>
+
+<section>
+  <div class="sec-head">
+    <span class="eyebrow">1 · Qué agente responde</span>
+    <h2>La etiqueta del contacto decide</h2>
+    <p class="lede">Cuando llega un mensaje, GHL revisa las etiquetas del contacto. La etiqueta <span class="tag p">pacientes</span> manda: si el contacto la tiene, responde Pacientes. Si no la tiene, responde Leads, salvo que el contacto tenga una etiqueta que empiece con <span class="tag n">lp</span>: a esos contactos Leads no les responde.</p>
+  </div>
+
+  <div class="route" role="img" aria-label="Diagrama: llega un mensaje; si el contacto tiene la etiqueta pacientes responde el agente Pacientes; si no, y tiene una etiqueta que empieza con lp, ningún bot responde; en el resto de los casos responde el agente Leads">
+    <div class="rnode">Llega un mensaje por WhatsApp</div>
+    <div class="vline"></div>
+    <div class="rdec">¿El contacto tiene la etiqueta <span class="tag p">pacientes</span>?</div>
+    <div class="rsplit">
+      <div class="rbranch">
+        <div class="rlabel"><b>No</b><br>tiene <span class="tag l">leads</span> o no tiene etiqueta</div>
+        <div class="rdec small">¿Tiene una etiqueta que empieza con <span class="tag n">lp</span>?</div>
+        <div class="rsplit inner">
+          <div class="rbranch">
+            <div class="rlabel"><b>Sí</b></div>
+            <div class="agent n">
+              <span class="who">Sin bot</span>
+              <p>Leads no responde. El contacto queda fuera del bot.</p>
+            </div>
+          </div>
+          <div class="rbranch">
+            <div class="rlabel"><b>No</b></div>
+            <div class="agent l">
+              <span class="who">Agente Leads</span>
+              <p>Pregunta qué le pasa y lo lleva a la consulta sin cargo.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="rbranch">
+        <div class="rlabel"><b>Sí</b><br>tiene <span class="tag p">pacientes</span></div>
+        <div class="agent p">
+          <span class="who">Agente Pacientes</span>
+          <p>Responde dudas y agenda la sesión solo si el paciente lo pide.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="rules">
+    <div class="rule">
+      <div class="tags"><span class="tag l">leads</span></div>
+      <p>Contacto que ya está marcado como lead.</p>
+      <span class="arrow l">→ Agente Leads</span>
+    </div>
+    <div class="rule">
+      <div class="tags"><span class="tag n">sin etiqueta</span></div>
+      <p>Persona que escribe por primera vez y no tiene ninguna de las dos etiquetas.</p>
+      <span class="arrow l">→ Agente Leads</span>
+    </div>
+    <div class="rule">
+      <div class="tags"><span class="tag p">pacientes</span><span class="tag n">con o sin leads</span></div>
+      <p>Paciente activo. Si por error tiene las dos etiquetas, igual responde Pacientes.</p>
+      <span class="arrow p">→ Agente Pacientes</span>
+    </div>
+    <div class="rule">
+      <div class="tags"><span class="tag n">lp_capileaargentina</span><span class="tag n">lp_…</span></div>
+      <p>Contacto que entró por una landing (LP) y no tiene la etiqueta pacientes, aunque tenga leads.</p>
+      <span class="arrow n">→ Ningún bot responde</span>
+    </div>
+  </div>
+
+  <p class="note"><b>Para el equipo:</b> cuando un lead se convierte en paciente hay que ponerle la etiqueta <span class="tag p">pacientes</span>. Si no se la ponen, Leads lo sigue tratando como alguien nuevo y le vuelve a ofrecer la consulta de diagnóstico. En la subcuenta las etiquetas existentes se llaman <span class="tag n">tipo_cliente_potencial</span> y <span class="tag n">tipo_paciente</span>, y, por su nombre, la selección del bot está en el workflow <b>Seleccion_de_bot</b>. Las etiquetas que hoy empiezan con lp son <span class="tag n">lp_capileaargentina</span>, <span class="tag n">lp_capileaargentina_lomas_zamora</span> y <span class="tag n">lp_capileaargentina_microcentro</span>. Cualquier etiqueta nueva que empiece con lp también deja al contacto fuera de Leads.</p>
+</section>
+
+<section>
+  <div class="sec-head">
+    <span class="eyebrow">2 · Diferencias</span>
+    <h2>Los dos agentes, lado a lado</h2>
+  </div>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th></th><th class="l">Agente Leads</th><th class="p">Agente Pacientes</th></tr></thead>
+      <tbody>
+        <tr><th>A quién atiende</th><td>Personas nuevas que llegan por WhatsApp, salvo las que tienen una etiqueta que empieza con lp</td><td>Pacientes que ya se tratan en Belgrano</td></tr>
+        <tr><th>Objetivo</th><td>Que agende la consulta de diagnóstico sin cargo</td><td>Resolver dudas y agendar sesiones cuando lo piden</td></tr>
+        <tr><th>Primer mensaje</th><td>"Buenas tardes, gracias por comunicarse con Capilea Belgrano. ¿Le gustaría asistir a una consulta presencial para que un profesional conozca su caso?"</td><td>"Buenas tardes, gracias por comunicarse con Capilea Belgrano. ¿En qué le puedo ayudar?"</td></tr>
+        <tr><th>Actitud ante la agenda</th><td>Lleva la conversación a la agenda: "hacé todo lo que esté en tus manos, sin ser intensa ni repetitiva"</td><td>No ofrece agendar en cada mensaje. Solo agenda si el paciente lo pide o lo deja claro</td></tr>
+        <tr><th>Preguntas que hace</th><td>Una por vez: qué zonas le preocupan, si probó algún tratamiento, si busca recuperar densidad o frenar la caída</td><td>Solo pregunta para qué tratamiento quiere la cita</td></tr>
+        <tr><th>Datos que pide</th><td>Nombre y DNI (sin los dos no agenda)</td><td>Nombre</td></tr>
+        <tr><th>Calendario donde agenda</th><td>Uno solo: Revisaciones (consulta de diagnóstico)</td><td>Cuatro, según tratamiento: Mesoterapia, PRP, Dermopigmentación y Controles médicos (post implante)</td></tr>
+        <tr><th>Cirugías</th><td>No agenda nada que no sea la primera consulta: dice que una secretaria se comunicará</td><td>No agenda cirugías: escala a un supervisor</td></tr>
+        <tr><th>Precios</th><td>Lleva a la valoración. Si insiste más de una vez, da rangos de referencia</td><td>Solo da lo que está en el prompt (promo de mesoterapia). Si no sabe, lo deriva al equipo</td></tr>
+        <tr><th>Fotoconsulta y estudios</th><td colspan="2">Iguales en los dos: la fotoconsulta va por fotos y audio de WhatsApp, sin agendar. Si mandan estudios, un médico los revisa; el bot no los analiza.</td></tr>
+        <tr><th>Otras sedes</th><td colspan="2">Iguales en los dos: solo agendan en Belgrano. Si piden otra sede, mandan la dirección, el horario y el teléfono de esa sede y no insisten con Belgrano.</td></tr>
+        <tr><th>Horario de agenda</th><td colspan="2">Iguales en los dos: lunes a viernes de 10:00 a 19:00, con dos opciones de horario. Nunca validan un horario fuera de ese rango. Sábados no hay atención en Belgrano.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head">
+    <span class="eyebrow">3 · Flujo conversacional</span>
+    <h2>Paso a paso de cada agente</h2>
+    <p class="lede">Leads guía y empuja hacia la agenda. Pacientes espera a que el paciente pida un turno.</p>
+  </div>
+
+  <div class="flows">
+    <article class="flow l">
+      <div class="flow-head">
+        <span class="eyebrow">Leads o sin etiqueta · nunca con lp</span>
+        <h3>Agente Leads</h3>
+        <p>De la primera consulta a la cita de valoración</p>
+      </div>
+      <ol class="steps">
+        <li class="step"><span class="dot">1</span>
+          <h4>Saluda e invita a la consulta</h4>
+          <p>Desde el primer mensaje propone la consulta presencial.</p>
+          <div class="quote">"¿Le gustaría asistir a una consulta presencial para que un profesional conozca su caso?"</div>
+        </li>
+        <li class="step"><span class="dot">2</span>
+          <h4>Detecta la necesidad</h4>
+          <p>Caída, debilitamiento, estética u otra.</p>
+        </li>
+        <li class="step"><span class="dot">3</span>
+          <h4>Hace una pregunta de conciencia</h4>
+          <p>Una sola por mensaje: zonas que le preocupan, tratamientos previos, o si busca densidad o frenar la caída.</p>
+        </li>
+        <li class="step"><span class="dot">4</span>
+          <h4>Responde dudas y vuelve a la valoración</h4>
+          <p>Si pregunta precios o detalles técnicos, contesta y lo lleva a la consulta sin cargo.</p>
+          <div class="quote">"Lo ideal es que agende su valoración ✨ Tenemos disponibilidad mañana a las 10:00 o a las 16:00. ¿Cuál le queda mejor?"</div>
+        </li>
+        <li class="step"><span class="dot">5</span>
+          <h4>Pregunta el día y ofrece dos horarios</h4>
+          <p>Siempre dos opciones reales entre 10:00 y 19:00.</p>
+        </li>
+        <li class="step"><span class="dot">6</span>
+          <h4>Pide nombre y DNI</h4>
+          <p>Sin los dos datos no sigue. Guarda el DNI en la ficha del contacto.</p>
+        </li>
+        <li class="step"><span class="dot">7</span>
+          <h4>Agenda en Revisaciones</h4>
+          <p>No confirma la cita: dice que en unos minutos se confirmará. Completa el campo bot_especialidad, que dispara el workflow Agendamiento BOT, y ese workflow envía la confirmación.</p>
+        </li>
+        <li class="step"><span class="dot">8</span>
+          <h4>Cierra</h4>
+          <p>Si responde "Ok", "Listo" o "Gracias" después de la confirmación, contesta solo "Te esperamos".</p>
+        </li>
+      </ol>
+      <div class="side">
+        <span class="eyebrow">Desvíos</span>
+        <ul>
+          <li><span>Fotoconsulta</span><span>No agenda. Pide fotos y un audio; responde un profesional.</span></li>
+          <li><span>Otra sede</span><span>Manda dirección, horario y teléfono, y no insiste con Belgrano.</span></li>
+          <li><span>Reagendar</span><span>Da dos días con dos horarios cada uno.</span></li>
+          <li><span>Cancelar</span><span>Cancela y pregunta para cuándo quiere reagendar.</span></li>
+          <li><span>Otro turno</span><span>Si no es la primera consulta, una secretaria se comunica de 10:00 a 19:00.</span></li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="flow p">
+      <div class="flow-head">
+        <span class="eyebrow">Etiqueta pacientes</span>
+        <h3>Agente Pacientes</h3>
+        <p>Responde primero y agenda solo si se lo piden</p>
+      </div>
+      <ol class="steps">
+        <li class="step"><span class="dot">1</span>
+          <h4>Saluda y pregunta en qué ayudar</h4>
+          <p>No ofrece consulta de diagnóstico: el paciente ya sabe qué tratamiento se hace.</p>
+          <div class="quote">"Gracias por comunicarse con Capilea Belgrano. ¿En qué le puedo ayudar?"</div>
+        </li>
+        <li class="step"><span class="dot">2</span>
+          <h4>Responde la consulta</h4>
+          <p>Tratamientos en curso, cuidados, controles post procedimiento, turnos, sedes y horarios. Lee el historial antes de responder y no inventa datos.</p>
+        </li>
+        <li class="step dec"><span class="dot">?</span>
+          <h4>¿El paciente pide agendar?</h4>
+          <div class="forks">
+            <div class="fork no"><b>No</b>Sigue respondiendo dudas sin ofrecer turnos.</div>
+            <div class="fork yes"><b>Sí</b>Pasa al flujo de agenda.</div>
+          </div>
+        </li>
+        <li class="step dec"><span class="dot">?</span>
+          <h4>¿Para qué tratamiento?</h4>
+          <div class="forks">
+            <div class="fork stop"><b>Cirugía</b>No agenda: escala al supervisor.</div>
+            <div class="fork yes"><b>Otro</b>Mesoterapia, PRP, dermopigmentación o control post implante.</div>
+          </div>
+        </li>
+        <li class="step"><span class="dot">5</span>
+          <h4>Pregunta el día y ofrece dos horarios</h4>
+          <p>Siempre dos opciones reales entre 10:00 y 19:00.</p>
+        </li>
+        <li class="step"><span class="dot">6</span>
+          <h4>Pide el nombre si no lo tiene</h4>
+          <p>No pide DNI.</p>
+        </li>
+        <li class="step"><span class="dot">7</span>
+          <h4>Agenda en el calendario del tratamiento</h4>
+          <p>Elige entre Mesoterapia, PRP, Dermopigmentación o Controles médicos. No confirma: el workflow Agendamiento BOT envía la confirmación.</p>
+        </li>
+        <li class="step"><span class="dot">8</span>
+          <h4>Cierra</h4>
+          <p>Después de la confirmación responde solo "Te esperamos".</p>
+        </li>
+      </ol>
+      <div class="side">
+        <span class="eyebrow">Desvíos</span>
+        <ul>
+          <li><span>Fotoconsulta</span><span>No agenda. Pide fotos y un audio; responde un profesional.</span></li>
+          <li><span>Estudios</span><span>Dice que un médico los revisará.</span></li>
+          <li><span>Otra sede</span><span>Manda dirección, horario y teléfono, y no insiste con Belgrano.</span></li>
+          <li><span>Reagendar</span><span>Da dos días con dos horarios cada uno, sin preguntar más.</span></li>
+          <li><span>Medicación</span><span>Si quieren mandar un Uber o una moto, avisa al supervisor y pide esperar su confirmación.</span></li>
+        </ul>
+      </div>
+    </article>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head">
+    <span class="eyebrow">4 · Cómo se ve en WhatsApp</span>
+    <h2>Dos conversaciones de ejemplo</h2>
+    <p class="disclaimer">Ejemplos armados a partir de los prompts para mostrar el tono. No son conversaciones reales.</p>
+  </div>
+  <div class="chats">
+    <div class="chat l">
+      <div class="chat-top">Agente Leads <small>contacto nuevo</small></div>
+      <div class="chat-body">
+        <div class="msg in">Hola, quería info sobre tratamientos para la caída del pelo</div>
+        <div class="msg out">Buenas tardes, gracias por comunicarse con Capilea Belgrano. ¿Le gustaría asistir a una consulta presencial para que un profesional conozca su caso?</div>
+        <div class="msg in">Puede ser, ¿cuánto sale?</div>
+        <div class="msg out">La primera consulta de diagnóstico es sin cargo, y ahí le damos el presupuesto exacto según su caso. ¿Qué zonas del cuero cabelludo le preocupan más?</div>
+        <div class="msg in">La coronilla. ¿Tienen el jueves?</div>
+        <div class="msg out">Perfecto, el jueves tengo a las 10:00 o a las 16:30. ¿Cuál le queda mejor?</div>
+        <div class="msg in">16:30</div>
+        <div class="msg out">Genial. ¿Me pasa su nombre completo y su DNI?</div>
+        <div class="msg in">Martín Gómez, 30111222</div>
+        <div class="msg out">Gracias, Martín. En unos minutos se confirmará su cita ✨</div>
+        <div class="sys">El workflow Agendamiento BOT envía la confirmación</div>
+      </div>
+    </div>
+    <div class="chat p">
+      <div class="chat-top">Agente Pacientes <small>contacto con etiqueta pacientes</small></div>
+      <div class="chat-body">
+        <div class="msg in">Hola, ¿el kit de mesoterapia lo tengo que usar todos los días?</div>
+        <div class="msg out">Buenas tardes, gracias por comunicarse con Capilea Belgrano. Cada aplicación de mesoterapia incluye un kit para usar en casa, y el profesional le indica cómo usarlo en su caso. ¿Tiene alguna otra duda?</div>
+        <div class="msg in">No, gracias. Ah, y quería sacar turno para la próxima sesión</div>
+        <div class="msg out">Claro. ¿Es para su sesión de mesoterapia? ¿Qué día le queda cómodo?</div>
+        <div class="msg in">Sí, el lunes</div>
+        <div class="msg out">El lunes tengo a las 11:00 o a las 17:00. ¿Cuál le queda mejor?</div>
+        <div class="msg in">11</div>
+        <div class="msg out">Perfecto. En unos minutos se confirmará su cita ✨</div>
+        <div class="sys">Agenda en el calendario Mesoterapia y el workflow confirma</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head">
+    <span class="eyebrow">5 · Configuración compartida</span>
+    <h2>Lo que tienen en común</h2>
+  </div>
+  <div class="cfg">
+    <div><b>GPT-4.1</b><span>Modelo principal, con GPT-4.1 mini de respaldo</span></div>
+    <div><b>15 s</b><span>Espera antes de responder, para juntar mensajes seguidos</span></div>
+    <div><b>2 h</b><span>Se pausa si una persona del equipo responde a mano</span></div>
+    <div><b>&lt; 75</b><span>Palabras por respuesta, en "usted" y en el idioma del contacto</span></div>
+  </div>
+  <p class="note">Los dos leen audios e imágenes, tienen un máximo de 75 mensajes en piloto automático y guardan la especialidad en el campo <span class="tag n">bot_especialidad</span>, que dispara el workflow <b>Agendamiento BOT</b>. Leads además guarda el DNI en el campo <span class="tag n">NUMERO DE IDENTIDAD (DNI)</span>.</p>
+</section>
+
+<section>
+  <div class="sec-head">
+    <span class="eyebrow">6 · Puntos a revisar</span>
+    <h2>Lo que encontramos en los prompts</h2>
+  </div>
+  <ul class="finds">
+    <li class="find">
+      <div class="who"><span class="tag l">Leads</span></div>
+      <h4>Instrucciones opuestas sobre confirmar la cita</h4>
+      <p>Un párrafo dice "le agendas y le confirmas" y otro dice "No confirmes la cita porque se activará un workflow". Conviene dejar solo la segunda, que es la que usa Pacientes.</p>
+    </li>
+    <li class="find">
+      <div class="who"><span class="tag l">Leads</span><span class="tag p">Pacientes</span></div>
+      <h4>El cambio de etiqueta depende del equipo</h4>
+      <p>Ningún agente pone ni saca etiquetas. Si un lead pasa a ser paciente y nadie le pone la etiqueta pacientes, Leads le seguirá ofreciendo la consulta de diagnóstico.</p>
+    </li>
+    <li class="find">
+      <div class="who"><span class="tag p">Pacientes</span></div>
+      <h4>No tiene los datos de pago</h4>
+      <p>El prompt de Leads incluye la cuenta para transferencias y Pacientes no. Un paciente que pregunta cómo pagar una sesión no recibe respuesta del bot.</p>
+    </li>
+    <li class="find">
+      <div class="who"><span class="tag p">Pacientes</span></div>
+      <h4>Falta la sede City Bell</h4>
+      <p>Leads lista City Bell y Pacientes no. Conviene igualar la lista de sedes en los dos prompts.</p>
+    </li>
+    <li class="find info">
+      <div class="who"><span class="tag p">Pacientes</span></div>
+      <h4>Quedan textos viejos de la plantilla de GHL</h4>
+      <p>Los campos de personalidad y objetivo del agente todavía tienen la plantilla genérica en inglés ("get the customer to book an appointment", sin emojis). El prompt completo en uso es el correcto, pero conviene limpiar esos campos para que una edición futura no los traiga de vuelta.</p>
+    </li>
+    <li class="find info">
+      <div class="who"><span class="tag l">Leads</span><span class="tag p">Pacientes</span></div>
+      <h4>No hay traspaso automático a una persona</h4>
+      <p>Las acciones "detener bot" y "transferir bot" están apagadas en los dos agentes. El bot solo se pausa cuando alguien del equipo responde a mano. También figuran con modo apagado en su propia configuración, así que la activación depende del workflow Seleccion_de_bot: vale confirmar que esté publicado y apuntando a cada agente según la etiqueta.</p>
+    </li>
+  </ul>
+</section>
+
+<footer>Fuente: configuración de los agentes AGENTE TEXTO CAPILEA - LEADS y AGENTE TEXTO CAPILEA - PACIENTES en la subcuenta Capilea Belgrano de GHL, leída el 11 de noviembre de 2026.</footer>
+
+</div>

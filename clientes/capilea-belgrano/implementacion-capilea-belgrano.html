@@ -1,0 +1,270 @@
+<title>Implementación Capilea Belgrano</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: informe de una columna con cuadrícula de fondo; cada sección numerada como en el informe de Invers. */
+:root {
+  --bg: #f2efe9; --grid: rgba(60, 50, 30, .05); --paper: #f8f6f2; --ink: #171614; --muted: #6d6a64; --line: #d9d4ca;
+  --bar: #171614; --track: #e6e1d8; --good: #2f6a45; --bad: #9a3328; --chip: #171614; --chip-fg: #f8f6f2;
+  --sans: "Inter Tight", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #161513; --grid: rgba(255, 245, 225, .04); --paper: #1f1d1a; --ink: #ece8e1; --muted: #a39e95; --line: #35322d;
+  --bar: #ece8e1; --track: #2e2b27; --good: #7fc79a; --bad: #ec8f84; --chip: #ece8e1; --chip-fg: #161513; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #161513; --grid: rgba(255, 245, 225, .04); --paper: #1f1d1a; --ink: #ece8e1; --muted: #a39e95; --line: #35322d;
+  --bar: #ece8e1; --track: #2e2b27; --good: #7fc79a; --bad: #ec8f84; --chip: #ece8e1; --chip-fg: #161513; color-scheme: dark; }
+body { background-color: var(--bg); background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px); background-size: 44px 44px; color: var(--ink); font-family: var(--sans); font-size: 15px; line-height: 1.55; }
+.wrap { max-width: 860px; margin: 0 auto; padding-block: 40px 72px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 72px; }
+.mono { font-family: var(--mono); font-size: 11.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.logo { font-weight: 600; font-size: 20px; letter-spacing: -.02em; }
+h1 { font-size: clamp(38px, 7vw, 60px); font-weight: 600; letter-spacing: -.035em; line-height: 1.02; margin: 90px 0 18px; text-wrap: balance; }
+.lede { font-size: 19px; color: var(--muted); max-width: 52ch; margin: 0; }
+.meta { border-top: 1.5px solid var(--ink); margin-top: 48px; padding-top: 18px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap: 18px; }
+.meta b { display: block; font-weight: 600; margin-top: 6px; }
+.meta span { color: var(--muted); font-size: 13.5px; }
+.box { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 22px 24px; }
+.box p { margin: 8px 0 0; }
+h2 { font-size: clamp(24px, 3.6vw, 30px); font-weight: 600; letter-spacing: -.02em; line-height: 1.15; margin: 8px 0 22px; text-wrap: balance; }
+h3 { font-size: 17px; font-weight: 600; margin: 32px 0 12px; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 14px; }
+.stat { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 20px 22px; }
+.stat b { display: block; font-size: 40px; font-weight: 600; letter-spacing: -.03em; line-height: 1; font-variant-numeric: tabular-nums; }
+.stat span { display: block; color: var(--muted); font-size: 13.5px; margin-top: 10px; }
+.causes { margin-top: 28px; display: grid; }
+.cause { display: grid; grid-template-columns: 44px 1fr; gap: 4px 12px; padding: 18px 0; border-bottom: 1px solid var(--line); }
+.cause .mono { padding-top: 3px; }
+.cause h4 { margin: 0; font-size: 17px; font-weight: 600; }
+.cause p { grid-column: 2; margin: 0; color: var(--ink); opacity: .85; }
+.works { margin-top: 28px; }
+.works .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 16px 28px; margin-top: 14px; }
+.works .grid p { margin: 0; }
+.works strong { color: var(--good); font-weight: 600; }
+.bars { display: grid; gap: 12px; margin-top: 14px; }
+.bar { display: grid; grid-template-columns: minmax(110px, 150px) 1fr 52px; gap: 14px; align-items: center; font-size: 14.5px; }
+.bar .t { height: 16px; background: var(--track); border-radius: 3px; overflow: hidden; }
+.bar .f { height: 100%; background: var(--bar); border-radius: 3px; }
+.bar b { text-align: right; font-variant-numeric: tabular-nums; }
+.bar small { color: var(--muted); font-size: 12px; font-weight: 400; }
+.foot-note { color: var(--muted); font-size: 13px; margin: 14px 0 0; }
+.tbl { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 14.5px; }
+th { font-family: var(--mono); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); font-weight: 400; text-align: left; padding: 10px 10px; border-bottom: 1.5px solid var(--ink); white-space: nowrap; }
+td { padding: 12px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+td.n, th.n { text-align: right; }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 16px; }
+.kv { display: grid; }
+.kv div { display: flex; justify-content: space-between; gap: 12px; padding: 11px 10px; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+.kv .hi { font-weight: 600; }
+.quotes { display: grid; gap: 12px; margin-top: 10px; }
+.quotes q { display: block; border-left: 3px solid var(--ink); padding-left: 14px; font-style: italic; quotes: "\201C" "\201D"; }
+.plan { display: grid; gap: 18px; }
+.plan .box h3 { margin: 0 0 6px; display: flex; justify-content: space-between; gap: 12px; align-items: center; }
+.chip { font-family: var(--mono); font-size: 10.5px; letter-spacing: .1em; padding: 4px 9px; border-radius: 5px; background: var(--chip); color: var(--chip-fg); font-weight: 500; }
+.chip.out { background: transparent; color: var(--ink); border: 1px solid var(--ink); }
+.step { display: grid; grid-template-columns: 36px 1fr; gap: 2px 10px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.step:last-child { border-bottom: none; }
+.step p { margin: 0; }
+.step .who { grid-column: 2; margin-top: 4px; }
+.bad { color: var(--bad); font-weight: 500; } .good { color: var(--good); font-weight: 500; }
+.checklist { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 10px; }
+.checklist li { display: flex; gap: 10px; align-items: flex-start; }
+.checklist li::before { content: ""; flex: none; width: 14px; height: 14px; border: 1.5px solid var(--ink); border-radius: 3px; margin-top: 4px; }
+.big { font-size: 20px; line-height: 1.45; margin: 8px 0 0; }
+td q { quotes: "C" "D"; font-style: italic; }
+.pagefoot { display: flex; justify-content: space-between; border-top: 1px solid var(--line); padding-top: 14px; }
+</style>
+
+<div class="wrap">
+
+  <section>
+    <div class="top"><span class="logo">invers.</span><span class="mono">Informe para la sede · 27 nov 2026</span></div>
+    <h1>Lo que está implementado en Belgrano</h1>
+    <p class="lede">Los canales, asistentes, calendarios, automatizaciones y mensajes que Invers tiene funcionando hoy en el CRM de Capilea Belgrano, y lo que recibe cada paciente en cada etapa.</p>
+    <div class="meta">
+      <div><span class="mono">Sede</span><b>Capilea Belgrano</b><span>Gorostiaga 1588, CABA</span></div>
+      <div><span class="mono">Mensajes revisados</span><b>1 septiembre – 27 noviembre 2026</b><span>WhatsApp, Instagram y Facebook</span></div>
+      <div><span class="mono">Fuente</span><b>SmartInvers CRM</b><span>configuración y mensajes enviados</span></div>
+    </div>
+    <div class="box" style="margin-top:36px">
+      <span class="mono">Cómo se hizo</span>
+      <p>Relevamos la configuración del CRM de la sede (automatizaciones, asistentes, calendarios, embudos y canales) y agrupamos todos los mensajes automáticos que salieron desde el 1 de septiembre. Los textos se muestran con [Nombre] y [fecha] en lugar de los datos de cada paciente. No se modificó nada en el sistema.</p>
+    </div>
+  </section>
+
+  <section>
+    <span class="mono">01 · Resumen</span>
+    <h2>Un sistema que atiende, agenda, recuerda y hace seguimiento todos los días</h2>
+    <div class="stats">
+      <div class="stat"><b>79</b><span>automatizaciones activas, organizadas en 8 áreas</span></div>
+      <div class="stat"><b>16.564</b><span>mensajes automáticos enviados a pacientes y al equipo desde septiembre</span></div>
+      <div class="stat"><b>4.705</b><span>respuestas del asistente digital, de día, de noche y los fines de semana</span></div>
+    </div>
+    <div class="box works">
+      <span class="mono">Lo que está funcionando</span>
+      <div class="grid">
+        <p><strong>7 canales conectados.</strong> WhatsApp de la sede, 3 cuentas de Instagram, 2 páginas de Facebook, TikTok y Google.</p>
+        <p><strong>2 asistentes con IA.</strong> Uno atiende a personas nuevas y las lleva a la consulta sin cargo; otro responde a los pacientes en tratamiento.</p>
+        <p><strong>Confirmación y recordatorios.</strong> Cada cita recibe un mensaje al agendarse, un pedido de confirmación o recordatorio el día anterior y un aviso el mismo día.</p>
+        <p><strong>Seguimiento de consultas.</strong> Quien preguntó y no agendó recibe mensajes con botones, contenido y casos de éxito.</p>
+        <p><strong>Integración con SkyIA.</strong> Las citas y sus estados se sincronizan con el sistema de turnos de la clínica y mueven al paciente en los embudos.</p>
+        <p><strong>Reportes al equipo.</strong> Resumen diario de la sede y de todas las sedes, y la agenda de mañana dividida en turno mañana y turno tarde.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <span class="mono">02 · Canales y asistentes</span>
+    <h2>Dónde llegan los pacientes y quién les responde</h2>
+    <div class="tbl"><table>
+      <thead><tr><th>Canal</th><th>Cuenta</th><th>Qué se hace</th></tr></thead>
+      <tbody>
+        <tr><td><b>WhatsApp</b></td><td>+54 9 11 2294-6389</td><td>Atención del asistente digital y del equipo, confirmaciones, recordatorios y seguimientos.</td></tr>
+        <tr><td><b>Instagram</b></td><td>@capileaargentina, @dr.brunoszyferman, @drbrunoszyferman</td><td>Mensajes directos y respuesta automática a comentarios con palabra clave.</td></tr>
+        <tr><td><b>Facebook</b></td><td>Capilea, Dr Bruno Szyferman</td><td>Mensajes directos y respuesta automática a comentarios con palabra clave.</td></tr>
+        <tr><td><b>TikTok</b></td><td>Bruno Szyferman Dr</td><td>Respuesta automática al comentario "YO".</td></tr>
+        <tr><td><b>Google</b></td><td>Capilea Belgrano - Clínica de Implante Capilar</td><td>Perfil de la sede conectado al CRM.</td></tr>
+      </tbody>
+    </table></div>
+
+    <div class="two" style="margin-top:20px">
+      <div class="box"><span class="mono">Asistente de leads</span>
+        <p><b>Para personas que escriben por primera vez.</b> Detecta qué le pasa, hace una pregunta por vez, responde dudas de tratamientos y precios, y agenda la consulta de diagnóstico sin cargo en el calendario Revisaciones. Antes de agendar pide nombre y DNI, y envía la especialidad "REVISACION 1" para que la cita llegue completa a SkyIA.</p>
+      </div>
+      <div class="box"><span class="mono">Asistente de pacientes</span>
+        <p><b>Para pacientes que ya se tratan en Belgrano.</b> Responde dudas de tratamientos, cuidados y turnos, y solo agenda si el paciente lo pide, en el calendario que corresponde: Mesoterapia, PRP, Dermopigmentación o Controles médicos. Las cirugías las deriva al equipo.</p>
+      </div>
+    </div>
+    <p class="foot-note">La automatización "Seleccion_de_bot" elige qué asistente responde según las etiquetas del contacto: pacientes al asistente de pacientes, el resto al de leads, salvo quienes llegan desde la página (etiqueta lp_). Las versiones anteriores de los asistentes quedan guardadas y apagadas.</p>
+  </section>
+
+  <section>
+    <span class="mono">03 · Calendarios y embudos</span>
+    <h2>Cómo se organiza la agenda y el recorrido de cada paciente</h2>
+    <div class="two">
+      <div class="box"><span class="mono">Calendarios de atención</span>
+        <div class="kv" style="margin-top:10px">
+          <div><span>Revisaciones (consulta de diagnóstico sin cargo)</span><b>activo</b></div>
+          <div><span>Mesoterapia</span><b>activo</b></div>
+          <div><span>PRP</span><b>activo</b></div>
+          <div><span>Dermopigmentación</span><b>activo</b></div>
+          <div><span>Controles médicos</span><b>activo</b></div>
+          <div><span>Cirugías</span><b>activo</b></div>
+        </div>
+      </div>
+      <div class="box"><span class="mono">Embudos</span>
+        <div class="kv" style="margin-top:10px">
+          <div><span>Embudo 1 · Clientes potenciales</span><b>12 etapas</b></div>
+          <div><span>Embudo 2 · Pacientes</span><b>13 etapas</b></div>
+          <div><span>Derivaciones a otras sedes</span><b>16 sedes</b></div>
+          <div><span>Embudo de venta comercial</span><b>5 etapas</b></div>
+          <div><span>Pipeline de conversión</span><b>7 etapas</b></div>
+        </div>
+      </div>
+    </div>
+    <p class="foot-note">Embudo 1: nuevo contacto, contactado por WhatsApp, consulta agendada, cancelado, no asistió, primera consulta realizada, segunda consulta, presupuesto enviado, en seguimiento, en cirugía o tratamiento agendado, reactivación y perdido. Embudo 2 sigue al paciente desde el primer tratamiento hasta el testimonio o la reactivación.</p>
+  </section>
+
+  <section>
+    <span class="mono">04 · Las automatizaciones</span>
+    <h2>79 automatizaciones activas en 8 áreas</h2>
+    <div class="tbl"><table>
+      <thead><tr><th>Área</th><th class="n">Activas</th><th>Qué hacen</th></tr></thead>
+      <tbody>
+        <tr><td><b>Entrada y clasificación de leads</b></td><td class="n">11</td><td>Reciben a quien llega desde la página, Instagram, el formulario del Mapa de recuperación capilar o los anuncios de Meta; lo clasifican por intención y sede de interés, eligen el asistente y lo ubican en el embudo.</td></tr>
+        <tr><td><b>Seguimiento de leads</b></td><td class="n">4</td><td>Escriben a quien consultó y no agendó, leen su respuesta a los botones, cortan el seguimiento cuando agenda y atienden las fotoconsultas.</td></tr>
+        <tr><td><b>Agenda y recordatorios</b></td><td class="n">18</td><td>Mensaje al agendar en cada calendario, pedido de confirmación, recordatorio del día anterior y del mismo día, segundo intento a quien no confirmó, barrido de recordatorios pendientes, alerta si un recordatorio no se entregó e indicaciones para el paciente.</td></tr>
+        <tr><td><b>Cancelación, reprogramación y ausentes</b></td><td class="n">6</td><td>Confirman la cancelación, ofrecen reagendar, escriben a quien no llegó a su cita y reprograman a quien canceló.</td></tr>
+        <tr><td><b>Sincronización con SkyIA y embudos</b></td><td class="n">18</td><td>Reciben el estado de cada cita desde SkyIA (asistió, no asistió, cancelada) por calendario y mueven al paciente por las etapas: cita agendada, presupuesto enviado, seguimiento, reactivación, cirugía realizada, postratamiento, paciente satisfecho y testimonio.</td></tr>
+        <tr><td><b>Post diagnóstico</b></td><td class="n">1</td><td>Escribe después de la consulta para saber cómo se sintió el paciente y hace seguimiento del presupuesto.</td></tr>
+        <tr><td><b>Redes sociales</b></td><td class="n">18</td><td>Responden comentarios con palabra clave en Instagram (8), Facebook (8) y TikTok (1), con un mensaje privado según la palabra. Activas desde el 24 de noviembre.</td></tr>
+        <tr><td><b>Reportes internos</b></td><td class="n">3</td><td>Resumen diario de la sede, resumen consolidado de todas las sedes y detalle de indicadores.</td></tr>
+      </tbody>
+    </table></div>
+    <p class="foot-note">Además hay 49 automatizaciones en borrador: versiones anteriores, copias de respaldo y mejoras en preparación, como la encuesta posterior a la consulta de diagnóstico.</p>
+  </section>
+
+  <section>
+    <span class="mono">05 · Mensajes al paciente: consulta y seguimiento</span>
+    <h2>Lo que recibe quien escribe por primera vez</h2>
+    <div class="tbl"><table>
+      <thead><tr><th>Mensaje</th><th>Cuándo llega</th><th class="n">Enviados</th></tr></thead>
+      <tbody>
+        <tr><td><q>Hola [Nombre]. Gracias por tu interés en Capilea. Ya recibimos tu información y en breve uno de nuestros especialistas podrá orientarte. Mientras tanto, ¿te gustaría coordinar una evaluación capilar para conocer qué alternativas podrían ser adecuadas para tu caso?</q></td><td>Al llegar desde la página o un formulario</td><td class="n">1.050</td></tr>
+        <tr><td><q>Hola 👋 Bienvenido a Capilea. Para poder ayudarle mejor, indíquenos cuál de estas opciones corresponde a su caso: 1️⃣ Quiero realizar una evaluación capilar por primera vez · 2️⃣ Quiero realizar una consulta o pregunta · 3️⃣ Ya soy paciente de Capilea</q></td><td>Bienvenida con menú, hasta el 1 de octubre; después la reemplazó el asistente digital</td><td class="n">1.212</td></tr>
+        <tr><td><q>Hola [Nombre], recientemente consultaste por tu cuidado capilar en Capilea. ¿Seguís con ganas de agendar tu diagnóstico o todavía no es el momento?</q></td><td>Seguimiento a quien consultó y no agendó</td><td class="n">1.283</td></tr>
+        <tr><td><q>Hola [Nombre]. Seguimos a disposición para tu consulta capilar sin cargo. Elegí una opción:</q></td><td>Segundo seguimiento, con botones</td><td class="n">702</td></tr>
+        <tr><td><q>Gracias, no hay apuro. Te dejo este contenido por si te ayuda a decidir:</q> y respuestas similares ("Sin problema, no hay apuro", "Entiendo. Mientras tanto, te dejo este contenido", "Te entiendo, es una decisión importante…")</td><td>Cuando responde "todavía no" o tiene dudas</td><td class="n">1.828</td></tr>
+        <tr><td><q>Te dejamos nuestra Biblioteca de Casos de Éxito, con historias reales de pacientes de Capilea y sus resultados.</q> · video del Dr. Bruno Szyferman con las preguntas frecuentes · página de preguntas frecuentes</td><td>Contenido que acompaña el seguimiento</td><td class="n">117</td></tr>
+        <tr><td><q>¿Te sirvió la información? ¿Te gustaría agendar o te comparto algo más?</q></td><td>Después del contenido</td><td class="n">105</td></tr>
+        <tr><td><q>Hola [Nombre]! ¿Cómo estás? Vi tu comentario. Si te interesa que te envíe más información sobre el trasplante de pelo, te pido un número de teléfono así te contactan mis secretarias.</q> (y una versión por cada palabra clave)</td><td>Al comentar PELO, INFO, YO, CEJAS, BARBA, CAÍDA, ENTRADAS, CORONILLA, GORRA o PRECIO en Instagram, Facebook o TikTok</td><td class="n">nuevo</td></tr>
+      </tbody>
+    </table></div>
+    <p class="foot-note">Las respuestas a comentarios se activaron el 24 y 25 de noviembre; el primer envío fue la prueba de funcionamiento.</p>
+  </section>
+
+  <section>
+    <span class="mono">06 · Mensajes al paciente: agenda y recordatorios</span>
+    <h2>Lo que recibe quien tiene una cita</h2>
+    <div class="tbl"><table>
+      <thead><tr><th>Mensaje</th><th>Cuándo llega</th><th class="n">Enviados</th></tr></thead>
+      <tbody>
+        <tr><td><q>Su cita está reservada. Te confirmo [Nombre], tu cita quedó agendada para Fecha: [fecha] Hora: [hora] 📍 Dirección: Gorostiaga 1588. Te esperamos</q></td><td>Apenas se agenda la cita, en cualquier calendario</td><td class="n">5.316</td></tr>
+        <tr><td><q>Buenas tardes [Nombre], somos el Centro Médico Capilar Capilea, queríamos recordarle que su cita está programada para mañana. Fecha: [fecha] Hora: [hora] Servicio: CONSULTA. Nuestra dirección es Gorostiaga 1588.</q> Con botones para confirmar, cancelar o reprogramar.</td><td>Día anterior a la consulta de diagnóstico</td><td class="n">601</td></tr>
+        <tr><td><q>Cita confirmada. Buenas tardes [Nombre], te recordamos que mañana tenés un turno de MESOTERAPIA, Fecha: [fecha] Hora: [hora]. Saludos, Capilea</q></td><td>Día anterior a cada sesión de tratamiento</td><td class="n">2.159</td></tr>
+        <tr><td><q>Cita confirmada. Buenos días [Nombre], queríamos recordarte que mañana tenés un control médico, Fecha: [fecha] Hora: [hora]. Saludos, Capilea</q></td><td>Día anterior a un control médico</td><td class="n">126</td></tr>
+        <tr><td><q>Recordatorio cita en Capilea. Buenos días, [Nombre]. Te recordamos que tenés una cita en Capilea Belgrano el día de HOY a las [hora]. Te esperamos.</q></td><td>Mañana del día de la cita</td><td class="n">894</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <span class="mono">07 · Mensajes al paciente: cancelación, ausencia y después de la consulta</span>
+    <h2>Lo que recibe quien cancela, no llega o ya hizo su consulta</h2>
+    <div class="tbl"><table>
+      <thead><tr><th>Mensaje</th><th>Cuándo llega</th><th class="n">Enviados</th></tr></thead>
+      <tbody>
+        <tr><td><q>Confirmamos la cancelación de tu turno en Capilea. Sabemos que pueden surgir imprevistos. Si querés, podemos coordinar una nueva fecha que te quede mejor. ¿Te gustaría reagendar?</q></td><td>Al tocar "Necesito cancelar" en el pedido de confirmación</td><td class="n">46</td></tr>
+        <tr><td><q>Hola [Nombre]. Notamos que no pudiste llegar a tu cita en Capilea. ¿Querés que te ayudemos a reagendar o preferís dejarlo para más adelante?</q></td><td>Después de una cita marcada como "no asistió"</td><td class="n">192</td></tr>
+        <tr><td><q>Hola [Nombre]. Tu cita en Capilea sigue disponible sin cargo. ¿Coordinamos un nuevo turno?</q> · <q>¿Seguís con intención de venir a tu cita en Capilea? Te ayudamos a coordinar un nuevo horario</q></td><td>Seguimiento a quien no llegó o canceló</td><td class="n">40</td></tr>
+        <tr><td><q>Hola [Nombre]. Te volvemos a escribir de Capilea. Si en su momento no te quedó cómodo el horario, podemos buscar otro. Tu valoración capilar sigue siendo sin cargo. ¿La reprogramamos?</q></td><td>Reprogramación de cancelados, desde el 20 de noviembre</td><td class="n">7</td></tr>
+        <tr><td><q>Entendido [Nombre]. Cuando quieras retomar tu tratamiento, escribinos por este mismo medio y coordinamos un nuevo turno. Te esperamos.</q> · <q>Hola [Nombre], te escribimos de Capilea. Cuando quieras retomar tu consulta capilar sin cargo, te dejamos contenido que puede ayudar…</q></td><td>Cuando el paciente prefiere dejarlo para más adelante</td><td class="n">15</td></tr>
+        <tr><td><q>Hola [Nombre], ¿cómo estás? Queremos saber cómo te sentiste en tu cita en Capilea. ¿Seguís evaluando avanzar o te quedó alguna duda?</q></td><td>Después de la consulta de diagnóstico</td><td class="n">74</td></tr>
+        <tr><td><q>Hola [Nombre], ¿cómo estás? Queremos saber si pudiste revisar el presupuesto que te enviamos. ¿Seguís evaluando avanzar o te quedó alguna duda?</q> · <q>Tu presupuesto sigue vigente. Si tenés dudas, estamos para ayudarte a decidir con tranquilidad.</q></td><td>Seguimiento del presupuesto</td><td class="n">120</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <span class="mono">08 · Mensajes al equipo</span>
+    <h2>Lo que recibe recepción y la dirección</h2>
+    <div class="tbl"><table>
+      <thead><tr><th>Mensaje</th><th>Cuándo llega</th><th class="n">Enviados</th></tr></thead>
+      <tbody>
+        <tr><td><q>Resumen diario Capilea — [fecha]. Citas del día: 188 agendadas · Asistieron: 133 · Pendientes: 7 · Oportunidades nuevas: 126 · Conversiones: 11</q>, con botón "Ver detalles"</td><td>Cada día</td><td class="n">194</td></tr>
+        <tr><td><q>📊 Resumen diario — todas las sedes.</q> Por sede: citas del día, asistieron, no asistieron, canceladas y desglose por calendario.</td><td>Cada día</td><td class="n">137</td></tr>
+        <tr><td><q>Hola, ya tengo listo el resumen de citas programadas para el día de mañana. Pulsa el botón y te lo envío a continuación. 👇</q> y después la agenda de mañana con hora, paciente y tratamiento, en bloque mañana (9:00 a 14:15) y bloque tarde (14:15 a 20:00)</td><td>La tarde anterior</td><td class="n">308</td></tr>
+        <tr><td><q>⚠️ Aviso interno Capilea Belgrano: recordatorio de WhatsApp no entregado.</q> Con paciente, teléfono, servicio y turno, para llamar o enviar SMS.</td><td>Cuando un recordatorio no llega al paciente</td><td class="n">alerta</td></tr>
+      </tbody>
+    </table></div>
+    <p class="foot-note">Los ejemplos de números del resumen corresponden a un día de octubre. La alerta de recordatorio no entregado se activa solo cuando hay un fallo, por eso casi no tiene envíos.</p>
+  </section>
+
+  <section>
+    <span class="mono">09 · Volumen de conversaciones</span>
+    <h2>Del 1 de septiembre al 27 de noviembre</h2>
+    <div class="stats">
+      <div class="stat"><b>42.399</b><span>mensajes recibidos de pacientes y leads</span></div>
+      <div class="stat"><b>31.387</b><span>mensajes enviados por el equipo de la sede</span></div>
+      <div class="stat"><b>21.269</b><span>mensajes automáticos: 16.564 de automatizaciones y 4.705 del asistente digital</span></div>
+    </div>
+    <div class="box" style="margin-top:22px">
+      <span class="mono">En resumen</span>
+      <p class="big">Belgrano tiene hoy un circuito completo: cada persona que escribe recibe respuesta, cada cita recibe su confirmación y sus recordatorios, quien no llega o cancela recibe una propuesta para volver, y el equipo recibe cada día la agenda y los resultados. Invers sigue sumando mejoras sobre esta base, como las respuestas a comentarios en redes y la encuesta posterior a la consulta.</p>
+    </div>
+  </section>
+
+  <div class="pagefoot"><span class="mono">Invers · invers.ai</span><span class="mono">Confidencial — uso de la sede</span></div>
+</div>
