@@ -1,0 +1,16 @@
+# Credenciales
+.env
+.env.*
+!.env.example
+
+# Datos de pacientes y descargas de GHL: nunca al repo
+privado/
+data/
+*.xlsx
+*.csv
+
+# Sistema
+node_modules/
+.DS_Store
+Thumbs.db
+.obsidian/workspace*.json
