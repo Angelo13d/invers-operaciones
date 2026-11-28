@@ -20,7 +20,7 @@ Si falta alguno de estos datos, preguntalo todo junto en un solo mensaje:
 - **Nombres de pacientes**: el informe NO lleva nombres. La lista con nombres y teléfonos va solo en el Excel.
 
 ## 1. Descargar los datos
-Desde el repo `C:\PROYECTOS6\INVERS\invers-operaciones` (donde está el `.env` con los tokens por sede):
+Desde el repo `C:/PROYECTOS/2026/INVERS/invers-operaciones` (donde está el `.env` con los tokens por sede):
 ```
 node <skill>/scripts/recolectar.mjs --sede ASUNCION --desde 2026-10-01 --hasta 2026-12-31 --out data/auditorias/asuncion
 ```
