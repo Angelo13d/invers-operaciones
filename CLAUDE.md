@@ -53,6 +53,10 @@ Al agregar una sede: completar esta tabla y el `.env`.
   - mensaje del día a las 07:00 ("Confirmo su cita para el día de hoy"), protegido desde el 28/11 con la condición "¿La cita es hoy?".
 - Confirmación inmediata al agendar: workflows `Confirmación_cita_inmediata_*` ("Su cita está reservada").
 - **Solo_Recordatorios_48_manual** (`9dbf37e2-f03b-4de4-9fa5-30773d2ecca3`): SOLO emergencias. Envía el aviso en el momento en que se agrega al contacto.
+  - **Siempre con la fecha de la cita.** Usá el script, nunca un POST a mano:
+    `node scripts/ghl/emergencia-48h.mjs 2026-11-30 "Ruben Vera"` (prueba) y después lo mismo con `--confirmar`.
+    El script busca la cita de ese día y manda `eventStartTime` con su fecha y hora. Sin eso el WhatsApp sale con la fecha y la hora vacías.
+  - Nunca redactes ni envíes mensajes propios a pacientes: solo el workflow que pidan.
 - Copia en borrador `Recordatorios_48_y_2_horas_antes_v2 (corrige mensaje 07:00)`: solo referencia, no publicar.
 - Revisión diaria: tarea programada a las 16:30 (hora de Angelo) que corre `node scripts/ghl/revisar-recordatorios.mjs` y solo informa.
 
