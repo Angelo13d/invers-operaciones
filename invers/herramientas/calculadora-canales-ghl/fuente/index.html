@@ -1,0 +1,689 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<meta charset="utf-8">
+<title>Calculadora de canales Optimion</title>
+<meta name="description" content="De dónde vienen tus pacientes, cuánto te cuesta cada uno y dónde mover tu inversión.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500&family=Geist:wght@400;500;600&family=Geist+Mono:wght@500&family=Instrument+Serif:ital@1&display=swap">
+<style>
+/* Siempre claro, como la plataforma: sin modo oscuro. */
+:root{color-scheme:light}
+/* Optimion · herramientas para clínicas dentales
+   Layout: hoja de producto (manual p.36) sobre el patrón de círculos de la marca; paneles de vidrio líquido.
+   Proporción de color del manual: Papel 55 · Tinta 30 · Grafito 10 · Lima 5 (un solo detalle por vista). Señal solo alertas. */
+:root{
+  --papel:#EEECE6; --tinta:#05060B; --grafito:#151827; --lima:#D7FF3C; --senal:#FF5A36;
+  --bg:#EEECE6; --fg:#05060B; --fg2:#3c3d45; --muted:#6c6d75; --hair:rgba(5,6,11,.12); --hair2:rgba(5,6,11,.07);
+  --glass:rgba(250,249,246,.58); --glass-strong:rgba(252,251,249,.78); --glass-line:rgba(255,255,255,.75); --glass-edge:rgba(5,6,11,.08);
+  --spec:rgba(255,255,255,.85); --shadow:0 1px 1px rgba(5,6,11,.03),0 18px 50px -22px rgba(21,24,39,.35);
+  --field:rgba(255,255,255,.72); --field-line:rgba(5,6,11,.14); --field-focus:#05060B;
+  --circle:rgba(21,24,39,.075); --circle2:rgba(21,24,39,.05);
+  --bar:#05060B; --bar-soft:rgba(5,6,11,.16); --chip:#05060B; --chip-fg:#EEECE6;
+  --alert:#FF5A36; --alert-fg:#05060B; --alert-soft:rgba(255,90,54,.13); --warn-soft:rgba(5,6,11,.07);
+  --display:'Unbounded','Arial Black',system-ui,sans-serif;
+  --body:'Geist',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --mono:'Geist Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;
+  --serif:'Instrument Serif',Georgia,'Times New Roman',serif;
+  --r:18px; --r-sm:12px; --ease:cubic-bezier(.2,.8,.2,1);
+}
+
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:400 16px/1.5 var(--body);-webkit-font-smoothing:antialiased;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 64px;min-height:100%}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--bg)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--fg);outline-offset:3px;border-radius:6px}
+.mono{font-family:var(--mono);font-weight:500;font-size:12px;letter-spacing:.02em}
+.num{font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}
+
+/* ---------- fondo: patrón de círculos del manual (p.37), en movimiento lento ---------- */
+.field-bg{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.field-bg i{position:absolute;border-radius:50%;background:var(--circle);will-change:transform}
+.field-bg i:nth-child(1){width:78vmax;height:78vmax;left:-30vmax;top:-34vmax;animation:drift1 38s var(--ease) infinite alternate}
+.field-bg i:nth-child(2){width:78vmax;height:78vmax;left:-6vmax;top:-10vmax;background:var(--circle2);animation:drift2 44s var(--ease) infinite alternate}
+.field-bg i:nth-child(3){width:64vmax;height:64vmax;right:-28vmax;bottom:-30vmax;animation:drift2 50s var(--ease) infinite alternate-reverse}
+.field-bg i:nth-child(4){width:64vmax;height:64vmax;right:-46vmax;bottom:-12vmax;background:var(--circle2);animation:drift1 46s var(--ease) infinite alternate-reverse}
+@keyframes drift1{to{transform:translate3d(4vmax,3vmax,0)}}
+@keyframes drift2{to{transform:translate3d(-3vmax,4vmax,0)}}
+
+/* ---------- vidrio líquido ---------- */
+.glass{position:relative;background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%);
+  border:1px solid var(--glass-edge);border-radius:var(--r);box-shadow:inset 0 1px 0 var(--glass-line),inset 0 0 0 1px var(--glass-line),var(--shadow);isolation:isolate}
+.glass::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;opacity:.9;
+  background:radial-gradient(420px circle at var(--mx,30%) var(--my,0%),var(--spec),transparent 55%)}
+.glass.strong{background:var(--glass-strong)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.glass{background:var(--glass-strong)}}
+
+/* ---------- barra superior ---------- */
+.top{position:sticky;top:calc(env(safe-area-inset-top,0px) + 10px);z-index:20;margin:10px auto 0;max-width:1200px;display:flex;align-items:center;gap:14px;padding:10px 12px 10px 16px;border-radius:999px}
+.logo{display:flex;align-items:center;gap:9px;text-decoration:none;color:var(--fg)}
+.logo svg{width:24px;height:24px;flex:none}
+.logo b{font-family:var(--display);font-weight:500;font-size:15px;letter-spacing:.01em}
+.top .tool{color:var(--muted);border-left:1px solid var(--hair);padding-left:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.top .sp{flex:1}
+.pill{display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--hair);background:transparent;font-family:var(--mono);font-weight:500;font-size:11.5px;color:var(--fg2);white-space:nowrap}
+.pill .dot{width:7px;height:7px;border-radius:50%;background:var(--fg);opacity:.85}
+.pill.off .dot{background:var(--senal)}
+.pill.saving .dot{animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.25}}
+.iconbtn{height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--hair);background:var(--field);display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:500;transition:transform .2s var(--ease),background .2s}
+.iconbtn:hover{transform:translateY(-1px)}
+.iconbtn svg{width:16px;height:16px}
+.iconbtn.dark{background:var(--chip);color:var(--chip-fg);border-color:transparent}
+
+/* ---------- página ---------- */
+.page{max-width:1200px;margin:0 auto;display:flex;flex-direction:column;gap:28px;padding-top:44px}
+.hero{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:28px;align-items:end}
+.eyebrow{color:var(--muted);display:flex;gap:10px;align-items:center}
+.eyebrow::before{content:"";width:22px;height:1px;background:var(--fg)}
+h1{font-family:var(--body);font-weight:500;letter-spacing:-.04em;font-size:clamp(36px,5.6vw,68px);line-height:1;margin:14px 0 0;text-wrap:balance}
+.hero p{margin:0;color:var(--fg2);font-size:17.5px;max-width:52ch}
+.voz{font-family:var(--serif);font-style:italic;font-size:clamp(24px,2.6vw,32px);line-height:1.1;letter-spacing:-.005em;color:var(--fg)}
+.hero-side{display:flex;flex-direction:column;gap:14px}
+.demo{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px;color:var(--fg2)}
+.tag{font-family:var(--mono);font-weight:500;font-size:11px;padding:4px 9px;border-radius:999px;background:var(--warn-soft);color:var(--fg)}
+.link{border:0;background:none;padding:0;text-decoration:underline;text-underline-offset:3px;font-size:14px;color:var(--fg)}
+
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:22px;align-items:start}
+.col{display:flex;flex-direction:column;gap:22px;min-width:0}
+
+/* tarjeta de paso */
+.card{padding:26px;display:flex;flex-direction:column;gap:18px;min-width:0;container-type:inline-size}
+.card-h{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.step{font-family:var(--mono);font-weight:500;font-size:11.5px;color:var(--muted);border:1px solid var(--hair);border-radius:999px;padding:4px 10px}
+.card h2{font-family:var(--body);font-weight:500;letter-spacing:-.03em;font-size:24px;line-height:1.15;margin:0}
+.card .hint{margin:0;color:var(--muted);font-size:15px;max-width:62ch}
+.card-h .total{margin-left:auto;text-align:right;display:flex;flex-direction:column;align-items:flex-end}
+.card-h .total .mono{color:var(--muted)}
+.card-h .total b{font-family:var(--display);font-weight:500;font-size:22px;letter-spacing:-.02em}
+
+/* campos */
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));column-gap:28px}
+.f{display:flex;align-items:center;gap:14px;padding:11px 0;border-top:1px solid var(--hair2);min-width:0}
+.fields > .f:first-child{border-top:0}
+.f label{flex:1;min-width:0;font-size:15px;line-height:1.3}
+.f label small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
+.inp{display:flex;align-items:center;gap:2px;height:42px;padding:0 12px;border-radius:var(--r-sm);background:var(--field);border:1px solid var(--field-line);flex:none;transition:border-color .2s,box-shadow .2s}
+.inp:focus-within{border-color:var(--field-focus);box-shadow:0 0 0 4px var(--hair2)}
+.inp span{font-family:var(--mono);font-weight:500;font-size:12px;color:var(--muted)}
+.inp input{border:0;outline:0;background:transparent;width:88px;text-align:right;font:500 16px var(--body);font-variant-numeric:tabular-nums;padding:0 3px;min-width:0}
+.inp.s input{width:52px}
+.inp.xs input{width:40px}
+.inp input::placeholder{color:var(--muted);opacity:.6}
+input[type=range]{-webkit-appearance:none;appearance:none;width:140px;height:4px;border-radius:4px;background:linear-gradient(to right,var(--fg) var(--p,50%),var(--bar-soft) var(--p,50%));outline-offset:6px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:var(--bg);border:2px solid var(--fg);box-shadow:0 2px 8px rgba(5,6,11,.2)}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--bg);border:2px solid var(--fg)}
+.range{display:flex;align-items:center;gap:12px;flex:none}
+.range output{font:500 16px var(--body);font-variant-numeric:tabular-nums;width:44px;text-align:right}
+
+/* métricas en línea, estilo manual p.36 */
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--hair)}
+.kpi{padding:14px 16px 4px 0;display:flex;flex-direction:column;gap:4px;min-width:0}
+.kpi + .kpi{border-left:1px solid var(--hair);padding-left:16px}
+.kpi .mono{color:var(--muted)}
+.kpi b{font-family:var(--body);font-weight:500;font-size:26px;letter-spacing:-.03em;line-height:1.1}
+
+/* tabla / lista de filas */
+.rows{display:flex;flex-direction:column}
+.row{display:grid;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--hair2)}
+.row.head{border-top:0;padding-bottom:6px}
+.row.head span{font-family:var(--mono);font-weight:500;font-size:11px;color:var(--muted);line-height:1.2}
+.row .name{height:42px;border-radius:var(--r-sm);border:1px solid var(--field-line);background:var(--field);padding:0 12px;font:500 15px var(--body);width:100%;min-width:0;outline:0}
+.row .name:focus{border-color:var(--field-focus);box-shadow:0 0 0 4px var(--hair2)}
+.row .out{text-align:right;font-variant-numeric:tabular-nums;font-weight:500}
+.row .out.muted{color:var(--muted);font-weight:400}
+.x{width:32px;height:32px;border-radius:50%;border:0;background:transparent;color:var(--muted);font-size:20px;line-height:1;display:grid;place-items:center}
+.x:hover{background:var(--alert-soft);color:var(--fg)}
+.add{align-self:flex-start;height:40px;padding:0 16px;border-radius:999px;border:1px dashed var(--field-line);background:transparent;font-weight:500;font-size:14.5px;transition:border-color .2s,background .2s}
+.add:hover{border-style:solid;border-color:var(--fg);background:var(--field)}
+.state{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:500;padding:4px 10px;border-radius:999px;white-space:nowrap;background:var(--warn-soft)}
+.state::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.state.bad{background:var(--alert-soft)}
+.state.bad::before{background:var(--senal)}
+.state.ok::before{background:var(--fg)}
+.state.none{background:transparent;color:var(--muted);padding-left:0}
+.state.none::before{display:none}
+
+/* panel de resultado */
+.result{position:sticky;top:calc(env(safe-area-inset-top,0px) + 82px);padding:26px;display:flex;flex-direction:column;gap:20px}
+.result .mono{color:var(--muted)}
+.big{font-family:var(--display);font-weight:500;font-size:clamp(46px,5vw,64px);line-height:.95;letter-spacing:-.045em;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.big small{font-family:var(--mono);font-weight:500;font-size:13px;letter-spacing:0;color:var(--muted)}
+.big.neg{color:var(--senal)}
+.result .say{margin:0;font-size:15.5px;line-height:1.5;color:var(--fg2)}
+.result .say b{color:var(--fg);font-weight:600}
+.lens-mark{display:inline-block;background:var(--lima);color:var(--tinta);border-radius:8px;padding:1px 8px}
+.chart{display:flex;align-items:flex-end;gap:6px;height:120px;border-bottom:1px solid var(--hair)}
+.chart .b{flex:1;min-width:6px;background:var(--bar);border-radius:3px 3px 0 0;transition:height .6s var(--ease)}
+.chart .b.now{background:var(--lima)}
+.chart .b.neg{background:var(--senal)}
+.chart .b.ghost{background:var(--bar-soft)}
+.chart-l{display:flex;gap:6px}
+.chart-l span{flex:1;min-width:6px;font-family:var(--mono);font-weight:500;font-size:10px;color:var(--muted);text-align:center;overflow:hidden;white-space:nowrap}
+.hbars{display:flex;flex-direction:column;gap:10px}
+.hb{display:grid;grid-template-columns:128px minmax(0,1fr) 42px;align-items:center;gap:10px;font-size:13.5px}
+.hb > span:first-child{color:var(--fg2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hb .track{height:10px;border-radius:5px;background:var(--bar-soft);overflow:hidden}
+.hb .fill{display:block;height:100%;border-radius:5px;background:var(--bar);transition:width .6s var(--ease)}
+.hb .fill.now{background:var(--lima)}
+.hb b{text-align:right;font-weight:500;font-variant-numeric:tabular-nums}
+.note{border-radius:var(--r-sm);padding:14px 16px;font-size:14.5px;line-height:1.5;background:var(--warn-soft)}
+.note.alert{background:var(--alert-soft)}
+.note b{font-weight:600}
+.note .mono{display:block;margin-bottom:4px;color:var(--muted)}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.btn{height:42px;padding:0 18px;border-radius:999px;border:1px solid var(--hair);background:var(--field);font-weight:500;font-size:14.5px;display:inline-flex;align-items:center;gap:8px;transition:transform .2s var(--ease)}
+.btn:hover{transform:translateY(-1px)}
+.btn.dark{background:var(--chip);color:var(--chip-fg);border-color:transparent}
+.btn svg{width:16px;height:16px}
+
+/* historial */
+.hist{display:flex;flex-direction:column}
+.hrow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--hair2)}
+.hrow:first-child{border-top:0}
+.hrow b{font-weight:500}
+.hrow small{display:block;color:var(--muted);font-family:var(--mono);font-weight:500;font-size:11px}
+.empty{color:var(--muted);font-size:14.5px;margin:0}
+
+/* hoja modal */
+dialog.sheet{border:0;padding:0;background:transparent;color:var(--fg);max-width:min(560px,calc(100vw - 32px));width:100%;max-height:min(80vh,720px)}
+dialog.sheet::backdrop{background:rgba(5,6,11,.32);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.sheet-in{padding:26px;display:flex;flex-direction:column;gap:16px;max-height:min(80vh,720px);overflow:auto}
+.sheet-in h3{margin:0;font-weight:500;letter-spacing:-.03em;font-size:22px}
+.sheet-in p{margin:0;color:var(--fg2);font-size:15px}
+.sheet-in textarea{width:100%;min-height:120px;border-radius:var(--r-sm);border:1px solid var(--field-line);background:var(--field);padding:12px;font:500 12px var(--mono);resize:vertical;color:var(--fg)}
+.sheet-x{position:absolute;right:14px;top:14px}
+
+/* aviso flotante */
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 22px);transform:translate(-50%,20px);opacity:0;padding:12px 18px;border-radius:999px;font-size:14px;font-weight:500;z-index:50;transition:opacity .3s,transform .3s var(--ease);pointer-events:none;white-space:nowrap}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+footer.foot{max-width:1200px;margin:8px auto 0;display:flex;gap:16px;align-items:center;flex-wrap:wrap;color:var(--muted);font-size:13.5px;border-top:1px solid var(--hair);padding-top:20px}
+footer.foot .slogan{font-family:var(--body);font-weight:500;letter-spacing:-.03em;color:var(--fg);font-size:17px}
+
+/* entrada */
+@media (prefers-reduced-motion:no-preference){
+  .rise{animation:rise .7s var(--ease) both}
+  .rise.d1{animation-delay:.06s}.rise.d2{animation-delay:.12s}.rise.d3{animation-delay:.18s}.rise.d4{animation-delay:.24s}
+  @keyframes rise{from{transform:translateY(14px)}to{transform:none}}
+}
+@media (prefers-reduced-motion:reduce){.field-bg i{animation:none}*{transition:none!important}}
+
+@media (max-width:1000px){.layout{grid-template-columns:minmax(0,1fr)}.result{position:relative;top:0}.hero{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:640px){
+  .page{padding-top:28px;gap:20px}
+  .top{gap:8px;padding:8px 8px 8px 14px}
+  .top .tool,#savePill{display:none}
+  #netPill:not(.off){display:none}
+  .iconbtn .lbl{display:none}
+  .iconbtn{padding:0 11px}
+  .card,.result{padding:20px}
+  .kpis{grid-template-columns:minmax(0,1fr)}
+  .kpi + .kpi{border-left:0;padding-left:0;border-top:1px solid var(--hair2)}
+  .row.head{display:none}
+}
+
+/* ======================================================================
+   Capa «plataforma»: colores y formas tal cual la plataforma Optimion (captura 17 nov 2026).
+   Fondo gris frío con manchas Lima y durazno · tarjetas de vidrio claro muy redondeadas ·
+   filas rellenas · píldoras blancas · botón principal Tinta · chips grises · Ion en Lima.
+   ====================================================================== */
+:root{
+  --bg:#E6E7EB; --fg:#05060B; --fg2:#3d3e46; --muted:#6b6d76; --hair:rgba(5,6,11,.09); --hair2:rgba(5,6,11,.06);
+  --glass:rgba(238,239,244,.62); --glass-strong:rgba(240,241,245,.80); --glass-line:rgba(255,255,255,.85); --glass-edge:rgba(255,255,255,.55);
+  --spec:rgba(255,255,255,.75); --shadow:0 1px 2px rgba(20,22,40,.04),0 20px 50px -28px rgba(20,22,40,.30);
+  --item:#E7E8EF; --item2:#E3E3E6; --pill:#FBFAFA; --chip-gray:#D3D4DB;
+  --field:#FBFAFA; --field-line:rgba(5,6,11,.06); --field-focus:#05060B;
+  --wash-lima:rgba(215,255,60,.42); --wash-peach:rgba(255,150,120,.22); --wash-cool:rgba(190,196,220,.45);
+  --bar:#05060B; --bar-soft:rgba(5,6,11,.12); --chip:#05060B; --chip-fg:#FFFFFF;
+  --alert-soft:rgba(255,90,54,.14); --warn-soft:#D3D4DB;
+  --r:30px; --r-sm:16px;
+}
+
+/* fondo: manchas de color suaves como la plataforma */
+.field-bg{background:var(--bg)}
+.field-bg i{border-radius:50%;filter:blur(70px);background:none}
+.field-bg i:nth-child(1){width:60vmax;height:44vmax;left:auto;right:-14vmax;top:-22vmax;background:var(--wash-lima)}
+.field-bg i:nth-child(2){width:46vmax;height:56vmax;left:-22vmax;top:30vh;background:var(--wash-peach)}
+.field-bg i:nth-child(3){width:50vmax;height:40vmax;right:-10vmax;bottom:-20vmax;background:var(--wash-cool)}
+.field-bg i:nth-child(4){width:30vmax;height:30vmax;right:30vw;top:-16vmax;bottom:auto;background:var(--wash-lima);opacity:.5}
+
+/* tipografía de la plataforma: Geist semibold en títulos */
+h1{font-weight:600;letter-spacing:-.045em}
+.card h2{font-weight:600;letter-spacing:-.025em;font-size:23px}
+.eyebrow::before{display:none}
+.eyebrow{font-family:var(--body);font-weight:500;font-size:14px;letter-spacing:0;color:var(--muted)}
+.step{font-family:var(--body);font-weight:500;font-size:13px;border:0;background:var(--pill);color:var(--fg);padding:6px 12px;box-shadow:0 1px 2px rgba(20,22,40,.06)}
+
+/* vidrio claro muy redondeado */
+.glass{border-radius:var(--r);border:1px solid var(--glass-edge)}
+.top{border-radius:999px}
+
+/* filas rellenas, como «Tareas de hoy» */
+.fields{row-gap:8px}
+.f{background:var(--item);border:0;border-radius:var(--r-sm);padding:10px 10px 10px 16px}
+.fields > .f:first-child{border-top:0}
+.kpis{border-top:0;gap:8px}
+.kpi,.kpi + .kpi{background:var(--item);border:0;border-radius:var(--r-sm);padding:14px 16px}
+.row{border-top:0;background:var(--item);border-radius:var(--r-sm);padding:10px 12px;margin-top:8px}
+.row.head{background:none;margin-top:0;padding:0 12px 2px}
+.legend div,.hrow,.check label{border-top:0;background:var(--item);border-radius:var(--r-sm);padding:12px 14px;margin-top:8px}
+.legend div:first-child,.check label:first-child,.hrow:first-child{margin-top:0}
+
+/* campos y botones: píldoras blancas */
+.inp{background:var(--pill);border:1px solid var(--field-line);border-radius:14px;box-shadow:0 1px 2px rgba(20,22,40,.06)}
+.row .name{background:var(--pill);border-color:var(--field-line);border-radius:14px;box-shadow:0 1px 2px rgba(20,22,40,.06)}
+.btn,.iconbtn{background:var(--pill);border:1px solid var(--field-line);box-shadow:0 1px 2px rgba(20,22,40,.06),0 6px 16px -10px rgba(20,22,40,.25)}
+.btn.dark,.iconbtn.dark{background:var(--chip);color:var(--chip-fg)}
+.pill{background:var(--pill);border-color:var(--field-line)}
+.add{border:0;background:var(--pill);box-shadow:0 1px 2px rgba(20,22,40,.06)}
+.stepper button{background:var(--pill);border-color:var(--field-line)}
+.tag{background:var(--chip-gray);font-family:var(--body);font-size:12.5px;padding:5px 11px}
+
+/* chips de estado como «Pendiente» */
+.state{background:var(--chip-gray);color:var(--fg);font-size:13px;padding:5px 12px}
+.state.bad{background:var(--alert-soft)}
+.note{background:var(--item);border-radius:var(--r-sm)}
+.note.alert{background:var(--alert-soft)}
+
+/* Ion, el asistente de Optimion */
+.ion{position:fixed;right:max(22px,env(safe-area-inset-right,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 22px);z-index:25;width:64px;height:64px;border:0;padding:0;background:none;cursor:pointer}
+.ion .cara{position:absolute;inset:6px;border-radius:50%;background:var(--lima);display:flex;align-items:center;justify-content:center;gap:7px;box-shadow:0 10px 30px -8px rgba(160,200,20,.7);transition:transform .3s var(--ease)}
+.ion:hover .cara{transform:scale(1.07)}
+.ion .ojo{width:8px;height:17px;border-radius:5px;background:var(--tinta);animation:parpadeo 5s infinite}
+.ion .p{position:absolute;width:3px;height:3px;border-radius:50%;background:var(--fg);opacity:.5;animation:orbita 6s linear infinite}
+.ion .p:nth-child(2){animation-duration:7.5s;animation-delay:-2s;width:2px;height:2px}
+.ion .p:nth-child(3){animation-duration:9s;animation-delay:-4s}
+.ion .p:nth-child(4){animation-duration:6.8s;animation-delay:-5s;width:2px;height:2px}
+.ion .p:nth-child(5){animation-duration:8.2s;animation-delay:-1s}
+.ion-tip{position:fixed;right:calc(max(22px,env(safe-area-inset-right,0px)) + 76px);bottom:calc(env(safe-area-inset-bottom,0px) + 36px);z-index:25;padding:10px 16px;border-radius:999px;font-size:14px;font-weight:500;white-space:nowrap;pointer-events:none}
+@keyframes parpadeo{0%,46%,50%,100%{transform:scaleY(1)}48%{transform:scaleY(.12)}}
+@keyframes orbita{from{transform:rotate(0) translateX(34px) rotate(0)}to{transform:rotate(360deg) translateX(34px) rotate(-360deg)}}
+.ion .p{left:31px;top:31px}
+@media (prefers-reduced-motion:reduce){.ion .ojo,.ion .p{animation:none}}
+@media (max-width:640px){.ion-tip{display:none}}
+/* etiquetas en Geist, como la plataforma */
+.result .mono,.kpi .mono,.card-h .total .mono,.note .mono,.row.head span,.tr-row > [data-l]::before,.ch-row > [data-l]::before,.hrow small,.chart-l span{font-family:var(--body);font-weight:500;letter-spacing:0;font-size:12.5px}
+.top .tool{font-family:var(--body);font-size:13.5px}
+.pill{font-family:var(--body);font-size:12.5px}
+
+/* tutorial con Ion */
+dialog.sheet.tuto{max-width:min(980px,calc(100vw - 32px))}
+.tuto video{width:100%;aspect-ratio:16/9;border-radius:18px;background:#05060B;display:block}
+
+</style>
+<script>
+/* Optimion · núcleo compartido: guardado local, respaldo, números animados, vidrio, avisos. */
+(function(){
+const O = window.O = {};
+O.n = v => {
+  let t = String(v ?? '').trim().replace(/[$\s%]/g, '');
+  if (/^-?\d{1,3}(\.\d{3})+(,\d+)?$/.test(t)) t = t.replace(/\./g, '');   // 1.200 o 1.200,50 = miles con punto
+  t = t.replace(',', '.');
+  const x = parseFloat(t); return isFinite(x) ? x : 0;
+};
+O.miles = (v, d = 0) => { const neg = v < 0; const [e, f] = Math.abs(v).toFixed(d).split('.'); return (neg ? '−' : '') + e.replace(/\B(?=(\d{3})+(?!\d))/g, '.') + (f ? ',' + f : ''); };
+O.money = (v, d = 0) => (v < 0 ? '−$' : '$') + O.miles(Math.abs(v), d);
+O.esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+O.$ = s => document.querySelector(s);
+O.clone = o => JSON.parse(JSON.stringify(o));
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const MESES = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+O.mesCorto = k => { const [y, m] = String(k).split('-'); return MESES[+m - 1] ? MESES[+m - 1] + ' ' + String(y).slice(2) : k; };
+O.mesLargo = k => { const [y, m] = String(k).split('-'); const L = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre']; return L[+m - 1] ? `${L[+m - 1]} ${y}` : k; };
+O.mesActual = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); };
+
+/* ---------- números que se mueven ---------- */
+const tw = new WeakMap();
+O.tween = (el, to, fmt, ms = 520) => {
+  if (!el) return;
+  const prev = tw.get(el); const from = prev ? prev.v : to;
+  if (prev && prev.raf) cancelAnimationFrame(prev.raf);
+  const st = {v: from};
+  tw.set(el, st);
+  if (REDUCED || from === to || !isFinite(from)) { st.v = to; el.textContent = fmt(to); return; }
+  const t0 = performance.now();
+  const step = t => {
+    const p = Math.min(1, (t - t0) / ms), e = 1 - Math.pow(1 - p, 3);
+    st.v = from + (to - from) * e; el.textContent = fmt(st.v);
+    if (p < 1) st.raf = requestAnimationFrame(step); else { st.v = to; el.textContent = fmt(to); }
+  };
+  st.raf = requestAnimationFrame(step);
+};
+
+/* ---------- guardado local ---------- */
+O.store = (key, inicial) => {
+  let data = null;
+  try { data = JSON.parse(localStorage.getItem(key)); } catch (e) {}
+  const nuevo = !data;
+  if (!data) data = O.clone(inicial);
+  let timer = null;
+  const pill = () => O.$('#savePill');
+  const marcar = (txt, cls) => { const p = pill(); if (!p) return; p.className = 'pill ' + (cls || ''); p.querySelector('.lbl').textContent = txt; };
+  const api = {
+    get data(){ return data; }, set data(v){ data = v; },
+    nuevo,
+    save(){
+      marcar('Guardando…', 'saving');
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        try {
+          data._t = Date.now();
+          localStorage.setItem(key, JSON.stringify(data));
+          const d = new Date(); marcar('Guardado ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'));
+        } catch (e) { marcar('Sin guardado local', 'off'); }
+      }, 350);
+    },
+    reemplazar(v){ data = v; api.save(); }
+  };
+  return api;
+};
+
+/* ---------- avisos ---------- */
+O.toast = msg => {
+  let t = O.$('#toast');
+  if (!t) { t = document.createElement('div'); t.id = 'toast'; t.className = 'toast glass strong'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
+  t.textContent = msg; t.classList.add('on');
+  clearTimeout(O._tt); O._tt = setTimeout(() => t.classList.remove('on'), 2200);
+};
+
+/* ---------- hojas modales ---------- */
+O.abrir = id => { const d = document.getElementById(id); if (!d) return; try { d.showModal(); } catch (e) { d.setAttribute('open', ''); } };
+O.cerrar = id => { const d = document.getElementById(id); if (d) { try { d.close(); } catch (e) { d.removeAttribute('open'); } } };
+document.addEventListener('click', e => {
+  const c = e.target.closest('[data-close]'); if (c) O.cerrar(c.dataset.close);
+  const a = e.target.closest('[data-open]'); if (a) O.abrir(a.dataset.open);
+  if (e.target.tagName === 'DIALOG') O.cerrar(e.target.id);
+});
+
+/* ---------- tutorial con Ion ---------- */
+document.addEventListener('click', e => {
+  const v = document.getElementById('tutoVid'); if (!v) return;
+  const ir = t => { const go = () => { try { v.currentTime = t; v.play().catch(() => {}); } catch (er) {} };
+    if (v.readyState >= 1) go(); else { v.addEventListener('loadedmetadata', go, {once: true}); try { v.load(); } catch (er) {} } };
+  const s = e.target.closest('[data-seek]'); if (s) ir(+s.dataset.seek);
+  if (e.target.closest('[data-open="tutoSheet"]')) { if (!v.dataset.visto) { v.dataset.visto = 1; ir(+v.dataset.t0 || 0); } else v.play().catch(() => {}); }
+  if (e.target.closest('[data-close="tutoSheet"]') || e.target.id === 'tutoSheet') { try { v.pause(); } catch (er) {} }
+});
+setTimeout(() => { const tip = document.getElementById('ionTip'); if (tip) tip.hidden = true; }, 9000);
+
+/* ---------- respaldo: copiar, descargar, restaurar ---------- */
+O.respaldo = (tool, store, alRestaurar) => {
+  const area = O.$('#bkText');
+  const pack = () => JSON.stringify({app: 'optimion', tool, v: 1, fecha: new Date().toISOString(), data: store.data});
+  const refrescar = () => { area.value = pack(); };
+  O.$('#bkOpen')?.addEventListener('click', () => { refrescar(); O.abrir('bkSheet'); });
+  O.$('#bkCopy').addEventListener('click', async () => {
+    refrescar();
+    try { await navigator.clipboard.writeText(area.value); O.toast('Respaldo copiado'); }
+    catch (e) { area.focus(); area.select(); O.toast('Selecciona el texto y cópialo'); }
+  });
+  let downloads = null;
+  const dl = O.$('#bkDown');
+  const puedeBlob = !!window.OPTIMION_APP;
+  if (puedeBlob) dl.hidden = false;
+  if (window.claude && window.claude.use) window.claude.use('downloads').then(d => { downloads = d; if (d) dl.hidden = false; }).catch(() => {});
+  dl.addEventListener('click', async () => {
+    const name = `optimion-${tool}-${new Date().toISOString().slice(0, 10)}.json`;
+    const txt = pack();
+    try {
+      if (downloads) { await downloads.save({filename: name, data: txt}); return; }
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], {type: 'application/json'})); a.download = name; a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    } catch (e) { O.toast('No se pudo descargar. Usa «Copiar».'); }
+  });
+  const restaurar = txt => {
+    try {
+      const j = JSON.parse(txt);
+      if (j.app !== 'optimion' || j.tool !== tool || !j.data) throw 0;
+      store.reemplazar(j.data); alRestaurar(); O.cerrar('bkSheet'); O.toast('Datos restaurados');
+    } catch (e) { O.toast('Ese respaldo no es de esta calculadora'); }
+  };
+  O.$('#bkRestore').addEventListener('click', () => restaurar(area.value));
+  O.$('#bkFile').addEventListener('change', e => {
+    const f = e.target.files[0]; if (!f) return;
+    const r = new FileReader(); r.onload = () => restaurar(String(r.result)); r.readAsText(f); e.target.value = '';
+  });
+};
+
+/* ---------- conexión ---------- */
+const net = () => { const p = O.$('#netPill'); if (!p) return; const on = navigator.onLine; p.className = 'pill' + (on ? '' : ' off'); p.querySelector('.lbl').textContent = on ? 'En línea' : 'Sin conexión'; };
+addEventListener('online', net); addEventListener('offline', net);
+
+/* ---------- luz del vidrio ---------- */
+if (!REDUCED) {
+  let raf = 0, ev = null;
+  addEventListener('pointermove', e => { ev = e; if (!raf) raf = requestAnimationFrame(() => {
+    raf = 0;
+    document.querySelectorAll('.glass').forEach(g => {
+      const r = g.getBoundingClientRect();
+      if (ev.clientY < r.top - 200 || ev.clientY > r.bottom + 200) return;
+      g.style.setProperty('--mx', (ev.clientX - r.left) + 'px'); g.style.setProperty('--my', (ev.clientY - r.top) + 'px');
+    });
+  }); }, {passive: true});
+}
+
+/* ---------- app instalable (solo en la versión PWA) ---------- */
+const pintar = el => el.style.setProperty('--p', ((el.value - el.min) / (el.max - el.min) * 100) + '%');
+let listo = false;
+O.iniciar = () => {
+  document.querySelectorAll('input[type=range]').forEach(pintar);
+  if (listo) return; listo = true;
+  net();
+  document.addEventListener('input', e => { if (e.target.type === 'range') pintar(e.target); });
+  if (window.OPTIMION_APP && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+};
+})();
+
+</script>
+<div class="field-bg" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<header class="top glass strong"><span class="logo"><svg viewBox="-150 -150 300 300" aria-hidden="true"><defs><clipPath id="lgc"><circle cx="-38.9" cy="38.9" r="110"/></clipPath></defs><circle cx="-38.9" cy="38.9" r="110" fill="currentColor"/><circle cx="38.9" cy="-38.9" r="110" fill="currentColor"/><circle cx="38.9" cy="-38.9" r="110" fill="#D7FF3C" clip-path="url(#lgc)"/></svg><b>OPTIMION</b></span><span class="tool mono">Calculadora de canales</span><span class="sp"></span><span class="pill" id="netPill"><span class="dot"></span><span class="lbl">En línea</span></span><span class="pill" id="savePill"><span class="dot"></span><span class="lbl">Guardado en este dispositivo</span></span><button class="iconbtn" id="bkOpen" type="button" aria-label="Respaldo de tus datos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-4-4m4 4 4-4M5 21h14"/></svg><span class="lbl">Respaldo</span></button></header>
+<dialog class="sheet" id="bkSheet" aria-labelledby="bkh"><div class="sheet-in glass strong">
+  <button class="x sheet-x" type="button" data-close="bkSheet" aria-label="Cerrar">×</button>
+  <h3 id="bkh">Tus datos</h3>
+  <p>Lo que escribes se guarda solo en este dispositivo y en este navegador. Nadie más lo ve, tampoco Optimion. Guarda un respaldo para pasarlo a otro dispositivo o por si borras los datos del navegador.</p>
+  <div class="actions"><button class="btn dark" id="bkCopy" type="button">Copiar respaldo</button><button class="btn" id="bkDown" type="button" hidden>Descargar archivo</button></div>
+  <label class="mono" for="bkText" style="color:var(--muted)">Respaldo · pega aquí uno anterior para restaurarlo</label>
+  <textarea id="bkText" spellcheck="false"></textarea>
+  <div class="actions"><button class="btn" id="bkRestore" type="button">Restaurar este respaldo</button>
+  <label class="btn" for="bkFile" style="cursor:pointer">Restaurar desde archivo</label><input type="file" id="bkFile" accept=".json,application/json" hidden></div>
+</div></dialog>
+
+<style>
+.ask{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.bubble{border-radius:22px 22px 22px 6px;padding:18px 22px;font-weight:500;letter-spacing:-.03em;font-size:clamp(22px,2.6vw,30px);line-height:1.1;background:var(--chip);color:var(--chip-fg)}
+.ask p{margin:0;color:var(--fg2);font-size:15px;flex:1;min-width:220px}
+.script{display:flex;gap:12px;align-items:center;flex-wrap:wrap;border-top:1px solid var(--hair2);padding-top:14px}
+.script q{flex:1;min-width:220px;color:var(--fg2);font-size:14.5px;quotes:"«" "»"}
+.mes{display:flex;align-items:center;gap:6px;margin-left:auto}
+.mes b{font-weight:500;min-width:118px;text-align:center;font-size:15px}
+.mes .x{border:1px solid var(--hair);font-size:16px}
+.ch-row{grid-template-columns:minmax(120px,1.3fr) 150px 120px 96px minmax(150px,1fr) 32px}
+.stepper{display:flex;align-items:center;gap:4px}
+.stepper button{width:34px;height:42px;border-radius:10px;border:1px solid var(--field-line);background:var(--field);font-size:18px;font-weight:500;line-height:1}
+.stepper button:active{transform:scale(.94)}
+@container (max-width:720px){
+  .ch-row.head{display:none}
+  .ch-row{grid-template-columns:1fr 1fr;gap:10px 14px;padding:16px 0;position:relative}
+  .ch-row > *{display:flex;justify-content:space-between;align-items:center;gap:10px;min-width:0}
+  .ch-row > [data-l]::before{content:attr(data-l);font-family:var(--mono);font-weight:500;font-size:11px;color:var(--muted)}
+  .ch-row .c-name{grid-column:1/-1;padding-right:40px}
+  .ch-row .c-state{grid-column:1/-1}
+  .ch-row .c-x{position:absolute;right:0;top:20px}
+}
+@container (max-width:380px){.ch-row{grid-template-columns:minmax(0,1fr)}}
+</style>
+
+<main class="page">
+  <section class="hero">
+    <div class="rise">
+      <div class="eyebrow mono">Canales · Para clínicas dentales</div>
+      <h1>¿De dónde vienen de verdad tus pacientes?</h1>
+    </div>
+    <div class="hero-side rise d1">
+      <p>Cuenta cuántos pacientes nuevos te trae cada canal y cuánto pagas por él. Mes a mes vas a ver dónde poner más plata y dónde dejar de gastar.</p>
+      <div class="demo" id="demo"><span class="tag">Datos de ejemplo</span>Reemplázalos por los tuyos. <button class="link" id="blank" type="button">Empezar en blanco</button></div>
+    </div>
+  </section>
+
+  <div class="layout">
+    <div class="col">
+      <section class="card glass rise d2" aria-labelledby="t1">
+        <div class="card-h"><span class="step">Paso 1 de 3</span><h2 id="t1">Haz una sola pregunta</h2></div>
+        <div class="ask">
+          <div class="bubble">¿Cómo nos encontraste?</div>
+          <p>Antes de agendar a cada paciente nuevo, pregúntalo y súmalo aquí con el botón +. Tu recepción puede tener esta página abierta todo el mes.</p>
+        </div>
+        <div class="script"><q id="guion">Gracias por escribirnos. Antes de agendar tu valoración, ¿cómo nos encontraste: Instagram, Google, te recomendó alguien o pasaste por la clínica?</q>
+          <button class="btn" id="copyG" type="button">Copiar mensaje</button></div>
+      </section>
+
+      <section class="card glass rise d3" aria-labelledby="t2">
+        <div class="card-h"><span class="step">Paso 2 de 3</span><h2 id="t2">Tu mes, canal por canal</h2>
+          <div class="mes"><button class="x" id="prev" type="button" aria-label="Mes anterior">‹</button><b id="mesL"></b><button class="x" id="next" type="button" aria-label="Mes siguiente">›</button></div></div>
+        <p class="hint">Pacientes nuevos que llegaron por cada canal y lo que pagaste ese mes por él. Un referido o un letrero ya pagado pueden quedar en $0.</p>
+        <div class="rows" id="rows"></div>
+        <button class="add" id="addC" type="button">+ Agregar canal</button>
+      </section>
+
+      <section class="card glass rise d4" aria-labelledby="t3">
+        <div class="card-h"><span class="step">Paso 3 de 3</span><h2 id="t3">Cuánto vale un paciente nuevo</h2></div>
+        <div class="fields">
+          <div class="f"><label for="ticket">Lo que factura en promedio un paciente nuevo<small>En sus primeros 3 meses contigo</small></label><span class="inp"><span>$</span><input id="ticket" inputmode="decimal" autocomplete="off"></span></div>
+        </div>
+        <p class="hint" style="font-size:13.5px"><b>Retorno</b> = pacientes × lo que factura cada uno ÷ inversión. Si es menor a 1, ese canal te cuesta más de lo que te trae.</p>
+      </section>
+    </div>
+
+    <aside class="result glass strong rise d2" aria-live="polite">
+      <span class="mono" id="rMes">Este mes llegaron</span>
+      <div class="big num"><span id="rTot">0</span><small>pacientes nuevos</small></div>
+      <p class="say" id="rSay"></p>
+      <div class="hbars" id="rBars"></div>
+      <div class="kpis">
+        <div class="kpi"><span class="mono">Inversión</span><b class="num" id="rInv">$0</b></div>
+        <div class="kpi"><span class="mono">Por paciente</span><b class="num" id="rCpp">$0</b></div>
+        <div class="kpi"><span class="mono">Retorno</span><b class="num" id="rRet">—</b></div>
+      </div>
+      <div class="note" id="rNote"></div>
+      <div>
+        <span class="mono">Pacientes nuevos por mes</span>
+        <div class="chart" id="hChart" style="margin-top:12px"></div>
+        <div class="chart-l" id="hLab"></div>
+      </div>
+    </aside>
+  </div>
+
+  <p class="voz rise d4">Un dato por paciente. Una pregunta. Treinta días.</p>
+</main>
+
+<script>
+(function(){
+const {n, money, miles, esc, $, clone, tween} = O;
+const mk = (id, c) => ({id, c});
+const EJ = {
+  ejemplo: true, mes: '2026-11', ticket: 120,
+  canales: [mk('ref', 'Referidos'), mk('goo', 'Google'), mk('ig', 'Instagram'), mk('let', 'Letrero'), mk('fly', 'Flyers')],
+  meses: {
+    '2026-09': {ref:{p:15,i:0}, goo:{p:9,i:200}, ig:{p:7,i:250}, let:{p:3,i:0}, fly:{p:1,i:300}},
+    '2026-10': {ref:{p:16,i:0}, goo:{p:11,i:200}, ig:{p:9,i:250}, let:{p:5,i:0}, fly:{p:0,i:300}},
+    '2026-11': {ref:{p:18,i:0}, goo:{p:14,i:200}, ig:{p:8,i:250}, let:{p:4,i:0}, fly:{p:0,i:300}}
+  }
+};
+const st = O.store('optimion-canales-v3', EJ);
+let S = st.data;
+const mesData = (k = S.mes) => (S.meses[k] = S.meses[k] || {});
+const cel = (k, id) => { const m = mesData(k); return (m[id] = m[id] || {p:'', i:''}); };
+const shift = (k, d) => { let [y, m] = k.split('-').map(Number); m += d; while (m < 1) { m += 12; y--; } while (m > 12) { m -= 12; y++; } return y + '-' + String(m).padStart(2, '0'); };
+
+function build(){
+  S = st.data;
+  $('#ticket').value = S.ticket ?? '';
+  $('#mesL').textContent = O.mesLargo(S.mes);
+  $('#rows').innerHTML = `<div class="row ch-row head"><span>Canal</span><span>Pacientes nuevos</span><span>Inversión del mes</span><span style="text-align:right">Por paciente</span><span>Lectura</span><span></span></div>` +
+    S.canales.map(ch => { const v = cel(S.mes, ch.id); return `<div class="row ch-row">
+      <div class="c-name"><input class="name" id="cn-${ch.id}" value="${esc(ch.c)}" placeholder="Nombre del canal" aria-label="Nombre del canal"></div>
+      <div data-l="Pacientes"><span class="stepper"><button type="button" data-dec="${ch.id}" aria-label="Restar un paciente de ${esc(ch.c)}">−</button><span class="inp xs"><input id="cp-${ch.id}" inputmode="numeric" autocomplete="off" value="${esc(v.p)}" aria-label="Pacientes de ${esc(ch.c)}"></span><button type="button" data-inc="${ch.id}" aria-label="Sumar un paciente a ${esc(ch.c)}">+</button></span></div>
+      <div data-l="Inversión"><span class="inp s"><span>$</span><input id="ci-${ch.id}" inputmode="decimal" autocomplete="off" value="${esc(v.i)}" aria-label="Inversión en ${esc(ch.c)}"></span></div>
+      <div class="out" data-l="Por paciente" id="cc-${ch.id}"></div>
+      <div class="c-state" id="ce-${ch.id}"></div>
+      <div class="c-x"><button class="x" type="button" data-del="${ch.id}" aria-label="Quitar canal">×</button></div>
+    </div>`; }).join('');
+  $('#demo').hidden = !S.ejemplo;
+  O.iniciar();
+}
+
+function filas(k){
+  const T = n(S.ticket);
+  return S.canales.map(ch => { const v = (S.meses[k] || {})[ch.id] || {}; const p = n(v.p), i = n(v.i);
+    return {id: ch.id, c: ch.c || 'Sin nombre', p, i, cpp: p > 0 ? i / p : null, ret: i > 0 ? p * T / i : null}; });
+}
+
+function render(){
+  const R = filas(S.mes), T = n(S.ticket);
+  const tot = R.reduce((a, r) => a + r.p, 0), inv = R.reduce((a, r) => a + r.i, 0);
+  R.forEach(r => {
+    let cls = 'none', txt = 'Sin datos';
+    if (r.i > 0 && r.p === 0) { cls = 'bad'; txt = 'Gastas y no trae a nadie'; }
+    else if (r.i > 0 && T > 0 && r.ret < 1) { cls = 'bad'; txt = 'Trae menos de lo que cuesta'; }
+    else if (r.p > 0 && r.i === 0) { cls = 'ok'; txt = 'Sin costo y trae pacientes'; }
+    else if (r.p > 0) { cls = 'ok'; txt = T > 0 ? `Funciona · retorno ${miles(r.ret, 1)}x` : 'Funciona'; }
+    $('#cc-' + r.id).textContent = r.cpp == null ? (r.i > 0 ? '—' : '') : money(r.cpp);
+    $('#ce-' + r.id).innerHTML = `<span class="state ${cls}">${txt}</span>`;
+  });
+  $('#rMes').textContent = 'En ' + O.mesLargo(S.mes) + ' llegaron';
+  tween($('#rTot'), tot, v => miles(v));
+  tween($('#rInv'), inv, v => money(v));
+  $('#rCpp').textContent = tot > 0 ? money(inv / tot) : '—';
+  $('#rRet').textContent = inv > 0 && T > 0 ? miles(tot * T / inv, 1) + 'x' : '—';
+  const orden = R.slice().sort((a, b) => b.p - a.p), max = Math.max(1, ...R.map(r => r.p));
+  $('#rBars').innerHTML = orden.map((r, j) => `<div class="hb"><span title="${esc(r.c)}">${esc(r.c)}</span><span class="track"><span class="fill${j === 0 && r.p > 0 ? ' now' : ''}" style="width:${r.p / max * 100}%"></span></span><b>${miles(r.p)}</b></div>`).join('');
+  const top2 = orden.filter(r => r.p > 0).slice(0, 2);
+  const share = tot > 0 ? Math.round(top2.reduce((a, r) => a + r.p, 0) / tot * 100) : 0;
+  $('#rSay').innerHTML = tot > 0 ? `El <b>${share} %</b> llegó por ${top2.map(r => esc(r.c)).join(' y ')}.` : 'Suma tus pacientes del mes para ver de dónde vienen.';
+  const pag = R.filter(r => r.i > 0);
+  const peor = pag.slice().sort((a, b) => (a.p / a.i) - (b.p / b.i))[0];
+  const mejor = pag.filter(r => r.p > 0).sort((a, b) => a.cpp - b.cpp)[0];
+  const note = $('#rNote');
+  if (peor && mejor && peor !== mejor && (peor.p === 0 || peor.cpp > mejor.cpp * 1.3)) {
+    note.className = 'note alert';
+    note.innerHTML = `<span class="mono">Dónde mover tu plata</span>Deja de gastar <b>${money(peor.i)}</b> en ${esc(peor.c)}${peor.p === 0 ? ', que no trajo a nadie,' : ''} y pásalos a <b>${esc(mejor.c)}</b>, donde cada paciente te cuesta ${money(mejor.cpp)}. Si rinde igual, serían unos <b>${Math.round(peor.i / mejor.cpp)} pacientes más</b> al mes.`;
+  } else { note.className = 'note'; note.innerHTML = pag.length ? '<span class="mono">Dónde mover tu plata</span>Tus canales pagados rinden parecido. Mide tres meses seguidos antes de mover plata.' : '<span class="mono">Dónde mover tu plata</span>Anota lo que inviertes en cada canal para comparar.'; }
+  // historial: últimos 6 meses hasta el mes elegido
+  const ks = []; for (let d = -5; d <= 0; d++) ks.push(shift(S.mes, d));
+  const tots = ks.map(k => filas(k).reduce((a, r) => a + r.p, 0)), mx = Math.max(1, ...tots);
+  $('#hChart').innerHTML = ks.map((k, j) => `<div class="b${k === S.mes ? '' : ' ghost'}" style="height:${Math.max(2, tots[j] / mx * 100)}%" title="${O.mesLargo(k)}: ${tots[j]}"></div>`).join('');
+  $('#hLab').innerHTML = ks.map((k, j) => `<span>${O.mesCorto(k)}</span>`).join('');
+}
+
+const touch = () => { if (S.ejemplo) { S.ejemplo = false; $('#demo').hidden = true; } st.save(); render(); };
+document.addEventListener('input', e => {
+  const id = e.target.id || '';
+  if (id === 'ticket') S.ticket = e.target.value;
+  else if (id.startsWith('cn-')) { const ch = S.canales.find(c => c.id === id.slice(3)); if (ch) ch.c = e.target.value; }
+  else if (id.startsWith('cp-')) cel(S.mes, id.slice(3)).p = e.target.value;
+  else if (id.startsWith('ci-')) cel(S.mes, id.slice(3)).i = e.target.value;
+  else return;
+  touch();
+});
+document.addEventListener('click', async e => {
+  const inc = e.target.closest('[data-inc]'), dec = e.target.closest('[data-dec]');
+  if (inc || dec) { const id = (inc || dec).dataset[inc ? 'inc' : 'dec']; const c = cel(S.mes, id); c.p = Math.max(0, n(c.p) + (inc ? 1 : -1)); $('#cp-' + id).value = c.p; touch(); return; }
+  const d = e.target.closest('[data-del]');
+  if (d) { S.canales = S.canales.filter(c => c.id !== d.dataset.del); build(); touch(); return; }
+  if (e.target.id === 'prev' || e.target.id === 'next') { S.mes = shift(S.mes, e.target.id === 'prev' ? -1 : 1); build(); st.save(); render(); return; }
+  if (e.target.id === 'addC') { const id = 'c' + Date.now().toString(36); S.canales.push({id, c:''}); build(); touch(); $('#cn-' + id).focus(); }
+  if (e.target.id === 'blank') { S.meses = {}; S.ticket = ''; S.mes = O.mesActual(); S.ejemplo = false; build(); st.save(); render(); }
+  if (e.target.id === 'copyG') { const t = $('#guion').textContent; try { await navigator.clipboard.writeText(t); O.toast('Mensaje copiado'); } catch (er) { const r = document.createRange(); r.selectNodeContents($('#guion')); getSelection().removeAllRanges(); getSelection().addRange(r); O.toast('Selecciona el texto y cópialo'); } }
+});
+O.respaldo('canales', st, () => { build(); render(); });
+build(); render();
+})();
+</script>
+
+<footer class="foot"><span class="slogan">Dirige con claridad.</span><span>Optimion · Las cifras de ejemplo son ilustrativas. Lo que escribes se guarda solo en este dispositivo.</span></footer>
+<div class="ion-tip glass strong" id="ionTip">¿Te explico cómo usarla?</div><button class="ion" type="button" data-open="tutoSheet" aria-label="Ver el tutorial con Ion"><span class="p"></span><span class="p"></span><span class="p"></span><span class="p"></span><span class="p"></span><span class="cara"><span class="ojo"></span><span class="ojo"></span></span></button><dialog class="sheet tuto" id="tutoSheet" aria-labelledby="tth"><div class="sheet-in glass strong"><button class="x sheet-x" type="button" data-close="tutoSheet" aria-label="Cerrar">×</button><h3 id="tth">Ion te explica esta calculadora</h3><video id="tutoVid" src="ion-canales.mp4" controls playsinline preload="metadata" data-t0="0" poster="ion-canales.jpg"></video></div></dialog>
+
+</body></html>

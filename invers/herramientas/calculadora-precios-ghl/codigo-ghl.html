@@ -1,0 +1,890 @@
+<!-- Calculadora de precios · Optimion
+     Pegar completo en un elemento «Código personalizado» (Custom JS/HTML) de la página de GHL.
+     Ocupa toda la pantalla. El video de Ion y su portada están en Medios de GHL. -->
+<div id="optimion-precios" style="width:100%;margin:0;padding:0"></div>
+<template id="optimion-precios-doc">
+<meta charset="utf-8">
+<title>Calculadora de precios Optimion</title>
+<meta name="description" content="Cuánto cobrar por cada tratamiento según tus costos, tus horas y tu meta.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500&family=Geist:wght@400;500;600&family=Geist+Mono:wght@500&family=Instrument+Serif:ital@1&display=swap">
+<style>
+/* Siempre claro, como la plataforma: sin modo oscuro. */
+:root{color-scheme:light}
+/* Optimion · herramientas para clínicas dentales
+   Layout: hoja de producto (manual p.36) sobre el patrón de círculos de la marca; paneles de vidrio líquido.
+   Proporción de color del manual: Papel 55 · Tinta 30 · Grafito 10 · Lima 5 (un solo detalle por vista). Señal solo alertas. */
+:root{
+  --papel:#EEECE6; --tinta:#05060B; --grafito:#151827; --lima:#D7FF3C; --senal:#FF5A36;
+  --bg:#EEECE6; --fg:#05060B; --fg2:#3c3d45; --muted:#6c6d75; --hair:rgba(5,6,11,.12); --hair2:rgba(5,6,11,.07);
+  --glass:rgba(250,249,246,.58); --glass-strong:rgba(252,251,249,.78); --glass-line:rgba(255,255,255,.75); --glass-edge:rgba(5,6,11,.08);
+  --spec:rgba(255,255,255,.85); --shadow:0 1px 1px rgba(5,6,11,.03),0 18px 50px -22px rgba(21,24,39,.35);
+  --field:rgba(255,255,255,.72); --field-line:rgba(5,6,11,.14); --field-focus:#05060B;
+  --circle:rgba(21,24,39,.075); --circle2:rgba(21,24,39,.05);
+  --bar:#05060B; --bar-soft:rgba(5,6,11,.16); --chip:#05060B; --chip-fg:#EEECE6;
+  --alert:#FF5A36; --alert-fg:#05060B; --alert-soft:rgba(255,90,54,.13); --warn-soft:rgba(5,6,11,.07);
+  --display:'Unbounded','Arial Black',system-ui,sans-serif;
+  --body:'Geist',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --mono:'Geist Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;
+  --serif:'Instrument Serif',Georgia,'Times New Roman',serif;
+  --r:18px; --r-sm:12px; --ease:cubic-bezier(.2,.8,.2,1);
+}
+
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:400 16px/1.5 var(--body);-webkit-font-smoothing:antialiased;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 64px;min-height:100%}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--bg)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--fg);outline-offset:3px;border-radius:6px}
+.mono{font-family:var(--mono);font-weight:500;font-size:12px;letter-spacing:.02em}
+.num{font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}
+
+/* ---------- fondo: patrón de círculos del manual (p.37), en movimiento lento ---------- */
+.field-bg{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.field-bg i{position:absolute;border-radius:50%;background:var(--circle);will-change:transform}
+.field-bg i:nth-child(1){width:78vmax;height:78vmax;left:-30vmax;top:-34vmax;animation:drift1 38s var(--ease) infinite alternate}
+.field-bg i:nth-child(2){width:78vmax;height:78vmax;left:-6vmax;top:-10vmax;background:var(--circle2);animation:drift2 44s var(--ease) infinite alternate}
+.field-bg i:nth-child(3){width:64vmax;height:64vmax;right:-28vmax;bottom:-30vmax;animation:drift2 50s var(--ease) infinite alternate-reverse}
+.field-bg i:nth-child(4){width:64vmax;height:64vmax;right:-46vmax;bottom:-12vmax;background:var(--circle2);animation:drift1 46s var(--ease) infinite alternate-reverse}
+@keyframes drift1{to{transform:translate3d(4vmax,3vmax,0)}}
+@keyframes drift2{to{transform:translate3d(-3vmax,4vmax,0)}}
+
+/* ---------- vidrio líquido ---------- */
+.glass{position:relative;background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%);
+  border:1px solid var(--glass-edge);border-radius:var(--r);box-shadow:inset 0 1px 0 var(--glass-line),inset 0 0 0 1px var(--glass-line),var(--shadow);isolation:isolate}
+.glass::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;opacity:.9;
+  background:radial-gradient(420px circle at var(--mx,30%) var(--my,0%),var(--spec),transparent 55%)}
+.glass.strong{background:var(--glass-strong)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.glass{background:var(--glass-strong)}}
+
+/* ---------- barra superior ---------- */
+.top{position:sticky;top:calc(env(safe-area-inset-top,0px) + 10px);z-index:20;margin:10px auto 0;max-width:1200px;display:flex;align-items:center;gap:14px;padding:10px 12px 10px 16px;border-radius:999px}
+.logo{display:flex;align-items:center;gap:9px;text-decoration:none;color:var(--fg)}
+.logo svg{width:24px;height:24px;flex:none}
+.logo b{font-family:var(--display);font-weight:500;font-size:15px;letter-spacing:.01em}
+.top .tool{color:var(--muted);border-left:1px solid var(--hair);padding-left:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.top .sp{flex:1}
+.pill{display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--hair);background:transparent;font-family:var(--mono);font-weight:500;font-size:11.5px;color:var(--fg2);white-space:nowrap}
+.pill .dot{width:7px;height:7px;border-radius:50%;background:var(--fg);opacity:.85}
+.pill.off .dot{background:var(--senal)}
+.pill.saving .dot{animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.25}}
+.iconbtn{height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--hair);background:var(--field);display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:500;transition:transform .2s var(--ease),background .2s}
+.iconbtn:hover{transform:translateY(-1px)}
+.iconbtn svg{width:16px;height:16px}
+.iconbtn.dark{background:var(--chip);color:var(--chip-fg);border-color:transparent}
+
+/* ---------- página ---------- */
+.page{max-width:1200px;margin:0 auto;display:flex;flex-direction:column;gap:28px;padding-top:44px}
+.hero{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:28px;align-items:end}
+.eyebrow{color:var(--muted);display:flex;gap:10px;align-items:center}
+.eyebrow::before{content:"";width:22px;height:1px;background:var(--fg)}
+h1{font-family:var(--body);font-weight:500;letter-spacing:-.04em;font-size:clamp(36px,5.6vw,68px);line-height:1;margin:14px 0 0;text-wrap:balance}
+.hero p{margin:0;color:var(--fg2);font-size:17.5px;max-width:52ch}
+.voz{font-family:var(--serif);font-style:italic;font-size:clamp(24px,2.6vw,32px);line-height:1.1;letter-spacing:-.005em;color:var(--fg)}
+.hero-side{display:flex;flex-direction:column;gap:14px}
+.demo{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px;color:var(--fg2)}
+.tag{font-family:var(--mono);font-weight:500;font-size:11px;padding:4px 9px;border-radius:999px;background:var(--warn-soft);color:var(--fg)}
+.link{border:0;background:none;padding:0;text-decoration:underline;text-underline-offset:3px;font-size:14px;color:var(--fg)}
+
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:22px;align-items:start}
+.col{display:flex;flex-direction:column;gap:22px;min-width:0}
+
+/* tarjeta de paso */
+.card{padding:26px;display:flex;flex-direction:column;gap:18px;min-width:0;container-type:inline-size}
+.card-h{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.step{font-family:var(--mono);font-weight:500;font-size:11.5px;color:var(--muted);border:1px solid var(--hair);border-radius:999px;padding:4px 10px}
+.card h2{font-family:var(--body);font-weight:500;letter-spacing:-.03em;font-size:24px;line-height:1.15;margin:0}
+.card .hint{margin:0;color:var(--muted);font-size:15px;max-width:62ch}
+.card-h .total{margin-left:auto;text-align:right;display:flex;flex-direction:column;align-items:flex-end}
+.card-h .total .mono{color:var(--muted)}
+.card-h .total b{font-family:var(--display);font-weight:500;font-size:22px;letter-spacing:-.02em}
+
+/* campos */
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));column-gap:28px}
+.f{display:flex;align-items:center;gap:14px;padding:11px 0;border-top:1px solid var(--hair2);min-width:0}
+.fields > .f:first-child{border-top:0}
+.f label{flex:1;min-width:0;font-size:15px;line-height:1.3}
+.f label small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
+.inp{display:flex;align-items:center;gap:2px;height:42px;padding:0 12px;border-radius:var(--r-sm);background:var(--field);border:1px solid var(--field-line);flex:none;transition:border-color .2s,box-shadow .2s}
+.inp:focus-within{border-color:var(--field-focus);box-shadow:0 0 0 4px var(--hair2)}
+.inp span{font-family:var(--mono);font-weight:500;font-size:12px;color:var(--muted)}
+.inp input{border:0;outline:0;background:transparent;width:88px;text-align:right;font:500 16px var(--body);font-variant-numeric:tabular-nums;padding:0 3px;min-width:0}
+.inp.s input{width:52px}
+.inp.xs input{width:40px}
+.inp input::placeholder{color:var(--muted);opacity:.6}
+input[type=range]{-webkit-appearance:none;appearance:none;width:140px;height:4px;border-radius:4px;background:linear-gradient(to right,var(--fg) var(--p,50%),var(--bar-soft) var(--p,50%));outline-offset:6px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:var(--bg);border:2px solid var(--fg);box-shadow:0 2px 8px rgba(5,6,11,.2)}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--bg);border:2px solid var(--fg)}
+.range{display:flex;align-items:center;gap:12px;flex:none}
+.range output{font:500 16px var(--body);font-variant-numeric:tabular-nums;width:44px;text-align:right}
+
+/* métricas en línea, estilo manual p.36 */
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--hair)}
+.kpi{padding:14px 16px 4px 0;display:flex;flex-direction:column;gap:4px;min-width:0}
+.kpi + .kpi{border-left:1px solid var(--hair);padding-left:16px}
+.kpi .mono{color:var(--muted)}
+.kpi b{font-family:var(--body);font-weight:500;font-size:26px;letter-spacing:-.03em;line-height:1.1}
+
+/* tabla / lista de filas */
+.rows{display:flex;flex-direction:column}
+.row{display:grid;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--hair2)}
+.row.head{border-top:0;padding-bottom:6px}
+.row.head span{font-family:var(--mono);font-weight:500;font-size:11px;color:var(--muted);line-height:1.2}
+.row .name{height:42px;border-radius:var(--r-sm);border:1px solid var(--field-line);background:var(--field);padding:0 12px;font:500 15px var(--body);width:100%;min-width:0;outline:0}
+.row .name:focus{border-color:var(--field-focus);box-shadow:0 0 0 4px var(--hair2)}
+.row .out{text-align:right;font-variant-numeric:tabular-nums;font-weight:500}
+.row .out.muted{color:var(--muted);font-weight:400}
+.x{width:32px;height:32px;border-radius:50%;border:0;background:transparent;color:var(--muted);font-size:20px;line-height:1;display:grid;place-items:center}
+.x:hover{background:var(--alert-soft);color:var(--fg)}
+.add{align-self:flex-start;height:40px;padding:0 16px;border-radius:999px;border:1px dashed var(--field-line);background:transparent;font-weight:500;font-size:14.5px;transition:border-color .2s,background .2s}
+.add:hover{border-style:solid;border-color:var(--fg);background:var(--field)}
+.state{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:500;padding:4px 10px;border-radius:999px;white-space:nowrap;background:var(--warn-soft)}
+.state::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.state.bad{background:var(--alert-soft)}
+.state.bad::before{background:var(--senal)}
+.state.ok::before{background:var(--fg)}
+.state.none{background:transparent;color:var(--muted);padding-left:0}
+.state.none::before{display:none}
+
+/* panel de resultado */
+.result{position:sticky;top:calc(env(safe-area-inset-top,0px) + 82px);padding:26px;display:flex;flex-direction:column;gap:20px}
+.result .mono{color:var(--muted)}
+.big{font-family:var(--display);font-weight:500;font-size:clamp(46px,5vw,64px);line-height:.95;letter-spacing:-.045em;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.big small{font-family:var(--mono);font-weight:500;font-size:13px;letter-spacing:0;color:var(--muted)}
+.big.neg{color:var(--senal)}
+.result .say{margin:0;font-size:15.5px;line-height:1.5;color:var(--fg2)}
+.result .say b{color:var(--fg);font-weight:600}
+.lens-mark{display:inline-block;background:var(--lima);color:var(--tinta);border-radius:8px;padding:1px 8px}
+.chart{display:flex;align-items:flex-end;gap:6px;height:120px;border-bottom:1px solid var(--hair)}
+.chart .b{flex:1;min-width:6px;background:var(--bar);border-radius:3px 3px 0 0;transition:height .6s var(--ease)}
+.chart .b.now{background:var(--lima)}
+.chart .b.neg{background:var(--senal)}
+.chart .b.ghost{background:var(--bar-soft)}
+.chart-l{display:flex;gap:6px}
+.chart-l span{flex:1;min-width:6px;font-family:var(--mono);font-weight:500;font-size:10px;color:var(--muted);text-align:center;overflow:hidden;white-space:nowrap}
+.hbars{display:flex;flex-direction:column;gap:10px}
+.hb{display:grid;grid-template-columns:128px minmax(0,1fr) 42px;align-items:center;gap:10px;font-size:13.5px}
+.hb > span:first-child{color:var(--fg2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hb .track{height:10px;border-radius:5px;background:var(--bar-soft);overflow:hidden}
+.hb .fill{display:block;height:100%;border-radius:5px;background:var(--bar);transition:width .6s var(--ease)}
+.hb .fill.now{background:var(--lima)}
+.hb b{text-align:right;font-weight:500;font-variant-numeric:tabular-nums}
+.note{border-radius:var(--r-sm);padding:14px 16px;font-size:14.5px;line-height:1.5;background:var(--warn-soft)}
+.note.alert{background:var(--alert-soft)}
+.note b{font-weight:600}
+.note .mono{display:block;margin-bottom:4px;color:var(--muted)}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.btn{height:42px;padding:0 18px;border-radius:999px;border:1px solid var(--hair);background:var(--field);font-weight:500;font-size:14.5px;display:inline-flex;align-items:center;gap:8px;transition:transform .2s var(--ease)}
+.btn:hover{transform:translateY(-1px)}
+.btn.dark{background:var(--chip);color:var(--chip-fg);border-color:transparent}
+.btn svg{width:16px;height:16px}
+
+/* historial */
+.hist{display:flex;flex-direction:column}
+.hrow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--hair2)}
+.hrow:first-child{border-top:0}
+.hrow b{font-weight:500}
+.hrow small{display:block;color:var(--muted);font-family:var(--mono);font-weight:500;font-size:11px}
+.empty{color:var(--muted);font-size:14.5px;margin:0}
+
+/* hoja modal */
+dialog.sheet{border:0;padding:0;background:transparent;color:var(--fg);max-width:min(560px,calc(100vw - 32px));width:100%;max-height:min(80vh,720px)}
+dialog.sheet::backdrop{background:rgba(5,6,11,.32);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.sheet-in{padding:26px;display:flex;flex-direction:column;gap:16px;max-height:min(80vh,720px);overflow:auto}
+.sheet-in h3{margin:0;font-weight:500;letter-spacing:-.03em;font-size:22px}
+.sheet-in p{margin:0;color:var(--fg2);font-size:15px}
+.sheet-in textarea{width:100%;min-height:120px;border-radius:var(--r-sm);border:1px solid var(--field-line);background:var(--field);padding:12px;font:500 12px var(--mono);resize:vertical;color:var(--fg)}
+.sheet-x{position:absolute;right:14px;top:14px}
+
+/* aviso flotante */
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 22px);transform:translate(-50%,20px);opacity:0;padding:12px 18px;border-radius:999px;font-size:14px;font-weight:500;z-index:50;transition:opacity .3s,transform .3s var(--ease);pointer-events:none;white-space:nowrap}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+footer.foot{max-width:1200px;margin:8px auto 0;display:flex;gap:16px;align-items:center;flex-wrap:wrap;color:var(--muted);font-size:13.5px;border-top:1px solid var(--hair);padding-top:20px}
+footer.foot .slogan{font-family:var(--body);font-weight:500;letter-spacing:-.03em;color:var(--fg);font-size:17px}
+
+/* entrada */
+@media (prefers-reduced-motion:no-preference){
+  .rise{animation:rise .7s var(--ease) both}
+  .rise.d1{animation-delay:.06s}.rise.d2{animation-delay:.12s}.rise.d3{animation-delay:.18s}.rise.d4{animation-delay:.24s}
+  @keyframes rise{from{transform:translateY(14px)}to{transform:none}}
+}
+@media (prefers-reduced-motion:reduce){.field-bg i{animation:none}*{transition:none!important}}
+
+@media (max-width:1000px){.layout{grid-template-columns:minmax(0,1fr)}.result{position:relative;top:0}.hero{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:640px){
+  .page{padding-top:28px;gap:20px}
+  .top{gap:8px;padding:8px 8px 8px 14px}
+  .top .tool,#savePill{display:none}
+  #netPill:not(.off){display:none}
+  .iconbtn .lbl{display:none}
+  .iconbtn{padding:0 11px}
+  .card,.result{padding:20px}
+  .kpis{grid-template-columns:minmax(0,1fr)}
+  .kpi + .kpi{border-left:0;padding-left:0;border-top:1px solid var(--hair2)}
+  .row.head{display:none}
+}
+
+/* ======================================================================
+   Capa «plataforma»: colores y formas tal cual la plataforma Optimion (captura 17 nov 2026).
+   Fondo gris frío con manchas Lima y durazno · tarjetas de vidrio claro muy redondeadas ·
+   filas rellenas · píldoras blancas · botón principal Tinta · chips grises · Ion en Lima.
+   ====================================================================== */
+:root{
+  --bg:#E6E7EB; --fg:#05060B; --fg2:#3d3e46; --muted:#6b6d76; --hair:rgba(5,6,11,.09); --hair2:rgba(5,6,11,.06);
+  --glass:rgba(238,239,244,.62); --glass-strong:rgba(240,241,245,.80); --glass-line:rgba(255,255,255,.85); --glass-edge:rgba(255,255,255,.55);
+  --spec:rgba(255,255,255,.75); --shadow:0 1px 2px rgba(20,22,40,.04),0 20px 50px -28px rgba(20,22,40,.30);
+  --item:#E7E8EF; --item2:#E3E3E6; --pill:#FBFAFA; --chip-gray:#D3D4DB;
+  --field:#FBFAFA; --field-line:rgba(5,6,11,.06); --field-focus:#05060B;
+  --wash-lima:rgba(215,255,60,.42); --wash-peach:rgba(255,150,120,.22); --wash-cool:rgba(190,196,220,.45);
+  --bar:#05060B; --bar-soft:rgba(5,6,11,.12); --chip:#05060B; --chip-fg:#FFFFFF;
+  --alert-soft:rgba(255,90,54,.14); --warn-soft:#D3D4DB;
+  --r:30px; --r-sm:16px;
+}
+
+/* fondo: manchas de color suaves como la plataforma */
+.field-bg{background:var(--bg)}
+.field-bg i{border-radius:50%;filter:blur(70px);background:none}
+.field-bg i:nth-child(1){width:60vmax;height:44vmax;left:auto;right:-14vmax;top:-22vmax;background:var(--wash-lima)}
+.field-bg i:nth-child(2){width:46vmax;height:56vmax;left:-22vmax;top:30vh;background:var(--wash-peach)}
+.field-bg i:nth-child(3){width:50vmax;height:40vmax;right:-10vmax;bottom:-20vmax;background:var(--wash-cool)}
+.field-bg i:nth-child(4){width:30vmax;height:30vmax;right:30vw;top:-16vmax;bottom:auto;background:var(--wash-lima);opacity:.5}
+
+/* tipografía de la plataforma: Geist semibold en títulos */
+h1{font-weight:600;letter-spacing:-.045em}
+.card h2{font-weight:600;letter-spacing:-.025em;font-size:23px}
+.eyebrow::before{display:none}
+.eyebrow{font-family:var(--body);font-weight:500;font-size:14px;letter-spacing:0;color:var(--muted)}
+.step{font-family:var(--body);font-weight:500;font-size:13px;border:0;background:var(--pill);color:var(--fg);padding:6px 12px;box-shadow:0 1px 2px rgba(20,22,40,.06)}
+
+/* vidrio claro muy redondeado */
+.glass{border-radius:var(--r);border:1px solid var(--glass-edge)}
+.top{border-radius:999px}
+
+/* filas rellenas, como «Tareas de hoy» */
+.fields{row-gap:8px}
+.f{background:var(--item);border:0;border-radius:var(--r-sm);padding:10px 10px 10px 16px}
+.fields > .f:first-child{border-top:0}
+.kpis{border-top:0;gap:8px}
+.kpi,.kpi + .kpi{background:var(--item);border:0;border-radius:var(--r-sm);padding:14px 16px}
+.row{border-top:0;background:var(--item);border-radius:var(--r-sm);padding:10px 12px;margin-top:8px}
+.row.head{background:none;margin-top:0;padding:0 12px 2px}
+.legend div,.hrow,.check label{border-top:0;background:var(--item);border-radius:var(--r-sm);padding:12px 14px;margin-top:8px}
+.legend div:first-child,.check label:first-child,.hrow:first-child{margin-top:0}
+
+/* campos y botones: píldoras blancas */
+.inp{background:var(--pill);border:1px solid var(--field-line);border-radius:14px;box-shadow:0 1px 2px rgba(20,22,40,.06)}
+.row .name{background:var(--pill);border-color:var(--field-line);border-radius:14px;box-shadow:0 1px 2px rgba(20,22,40,.06)}
+.btn,.iconbtn{background:var(--pill);border:1px solid var(--field-line);box-shadow:0 1px 2px rgba(20,22,40,.06),0 6px 16px -10px rgba(20,22,40,.25)}
+.btn.dark,.iconbtn.dark{background:var(--chip);color:var(--chip-fg)}
+.pill{background:var(--pill);border-color:var(--field-line)}
+.add{border:0;background:var(--pill);box-shadow:0 1px 2px rgba(20,22,40,.06)}
+.stepper button{background:var(--pill);border-color:var(--field-line)}
+.tag{background:var(--chip-gray);font-family:var(--body);font-size:12.5px;padding:5px 11px}
+
+/* chips de estado como «Pendiente» */
+.state{background:var(--chip-gray);color:var(--fg);font-size:13px;padding:5px 12px}
+.state.bad{background:var(--alert-soft)}
+.note{background:var(--item);border-radius:var(--r-sm)}
+.note.alert{background:var(--alert-soft)}
+
+/* Ion, el asistente de Optimion */
+.ion{position:fixed;right:max(22px,env(safe-area-inset-right,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 22px);z-index:25;width:64px;height:64px;border:0;padding:0;background:none;cursor:pointer}
+.ion .cara{position:absolute;inset:6px;border-radius:50%;background:var(--lima);display:flex;align-items:center;justify-content:center;gap:7px;box-shadow:0 10px 30px -8px rgba(160,200,20,.7);transition:transform .3s var(--ease)}
+.ion:hover .cara{transform:scale(1.07)}
+.ion .ojo{width:8px;height:17px;border-radius:5px;background:var(--tinta);animation:parpadeo 5s infinite}
+.ion .p{position:absolute;width:3px;height:3px;border-radius:50%;background:var(--fg);opacity:.5;animation:orbita 6s linear infinite}
+.ion .p:nth-child(2){animation-duration:7.5s;animation-delay:-2s;width:2px;height:2px}
+.ion .p:nth-child(3){animation-duration:9s;animation-delay:-4s}
+.ion .p:nth-child(4){animation-duration:6.8s;animation-delay:-5s;width:2px;height:2px}
+.ion .p:nth-child(5){animation-duration:8.2s;animation-delay:-1s}
+.ion-tip{position:fixed;right:calc(max(22px,env(safe-area-inset-right,0px)) + 76px);bottom:calc(env(safe-area-inset-bottom,0px) + 36px);z-index:25;padding:10px 16px;border-radius:999px;font-size:14px;font-weight:500;white-space:nowrap;pointer-events:none}
+@keyframes parpadeo{0%,46%,50%,100%{transform:scaleY(1)}48%{transform:scaleY(.12)}}
+@keyframes orbita{from{transform:rotate(0) translateX(34px) rotate(0)}to{transform:rotate(360deg) translateX(34px) rotate(-360deg)}}
+.ion .p{left:31px;top:31px}
+@media (prefers-reduced-motion:reduce){.ion .ojo,.ion .p{animation:none}}
+@media (max-width:640px){.ion-tip{display:none}}
+/* etiquetas en Geist, como la plataforma */
+.result .mono,.kpi .mono,.card-h .total .mono,.note .mono,.row.head span,.tr-row > [data-l]::before,.ch-row > [data-l]::before,.hrow small,.chart-l span{font-family:var(--body);font-weight:500;letter-spacing:0;font-size:12.5px}
+.top .tool{font-family:var(--body);font-size:13.5px}
+.pill{font-family:var(--body);font-size:12.5px}
+
+/* tutorial con Ion */
+dialog.sheet.tuto{max-width:min(980px,calc(100vw - 32px))}
+.tuto video{width:100%;aspect-ratio:16/9;border-radius:18px;background:#05060B;display:block}
+
+</style>
+<script>
+/* Optimion · núcleo compartido: guardado local, respaldo, números animados, vidrio, avisos. */
+(function(){
+const O = window.O = {};
+O.n = v => {
+  let t = String(v ?? '').trim().replace(/[$\s%]/g, '');
+  if (/^-?\d{1,3}(\.\d{3})+(,\d+)?$/.test(t)) t = t.replace(/\./g, '');   // 1.200 o 1.200,50 = miles con punto
+  t = t.replace(',', '.');
+  const x = parseFloat(t); return isFinite(x) ? x : 0;
+};
+O.miles = (v, d = 0) => { const neg = v < 0; const [e, f] = Math.abs(v).toFixed(d).split('.'); return (neg ? '−' : '') + e.replace(/\B(?=(\d{3})+(?!\d))/g, '.') + (f ? ',' + f : ''); };
+O.money = (v, d = 0) => (v < 0 ? '−$' : '$') + O.miles(Math.abs(v), d);
+O.esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+O.$ = s => document.querySelector(s);
+O.clone = o => JSON.parse(JSON.stringify(o));
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const MESES = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+O.mesCorto = k => { const [y, m] = String(k).split('-'); return MESES[+m - 1] ? MESES[+m - 1] + ' ' + String(y).slice(2) : k; };
+O.mesLargo = k => { const [y, m] = String(k).split('-'); const L = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre']; return L[+m - 1] ? `${L[+m - 1]} ${y}` : k; };
+O.mesActual = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); };
+
+/* ---------- números que se mueven ---------- */
+const tw = new WeakMap();
+O.tween = (el, to, fmt, ms = 520) => {
+  if (!el) return;
+  const prev = tw.get(el); const from = prev ? prev.v : to;
+  if (prev && prev.raf) cancelAnimationFrame(prev.raf);
+  const st = {v: from};
+  tw.set(el, st);
+  if (REDUCED || from === to || !isFinite(from)) { st.v = to; el.textContent = fmt(to); return; }
+  const t0 = performance.now();
+  const step = t => {
+    const p = Math.min(1, (t - t0) / ms), e = 1 - Math.pow(1 - p, 3);
+    st.v = from + (to - from) * e; el.textContent = fmt(st.v);
+    if (p < 1) st.raf = requestAnimationFrame(step); else { st.v = to; el.textContent = fmt(to); }
+  };
+  st.raf = requestAnimationFrame(step);
+};
+
+/* ---------- guardado local ---------- */
+O.store = (key, inicial) => {
+  let data = null;
+  try { data = JSON.parse(localStorage.getItem(key)); } catch (e) {}
+  const nuevo = !data;
+  if (!data) data = O.clone(inicial);
+  let timer = null;
+  const pill = () => O.$('#savePill');
+  const marcar = (txt, cls) => { const p = pill(); if (!p) return; p.className = 'pill ' + (cls || ''); p.querySelector('.lbl').textContent = txt; };
+  const api = {
+    get data(){ return data; }, set data(v){ data = v; },
+    nuevo,
+    save(){
+      marcar('Guardando…', 'saving');
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        try {
+          data._t = Date.now();
+          localStorage.setItem(key, JSON.stringify(data));
+          const d = new Date(); marcar('Guardado ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'));
+        } catch (e) { marcar('Sin guardado local', 'off'); }
+      }, 350);
+    },
+    reemplazar(v){ data = v; api.save(); }
+  };
+  return api;
+};
+
+/* ---------- avisos ---------- */
+O.toast = msg => {
+  let t = O.$('#toast');
+  if (!t) { t = document.createElement('div'); t.id = 'toast'; t.className = 'toast glass strong'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
+  t.textContent = msg; t.classList.add('on');
+  clearTimeout(O._tt); O._tt = setTimeout(() => t.classList.remove('on'), 2200);
+};
+
+/* ---------- hojas modales ---------- */
+O.abrir = id => { const d = document.getElementById(id); if (!d) return; try { d.showModal(); } catch (e) { d.setAttribute('open', ''); } };
+O.cerrar = id => { const d = document.getElementById(id); if (d) { try { d.close(); } catch (e) { d.removeAttribute('open'); } } };
+document.addEventListener('click', e => {
+  const c = e.target.closest('[data-close]'); if (c) O.cerrar(c.dataset.close);
+  const a = e.target.closest('[data-open]'); if (a) O.abrir(a.dataset.open);
+  if (e.target.tagName === 'DIALOG') O.cerrar(e.target.id);
+});
+
+/* ---------- tutorial con Ion ---------- */
+document.addEventListener('click', e => {
+  const v = document.getElementById('tutoVid'); if (!v) return;
+  const ir = t => { const go = () => { try { v.currentTime = t; v.play().catch(() => {}); } catch (er) {} };
+    if (v.readyState >= 1) go(); else { v.addEventListener('loadedmetadata', go, {once: true}); try { v.load(); } catch (er) {} } };
+  const s = e.target.closest('[data-seek]'); if (s) ir(+s.dataset.seek);
+  if (e.target.closest('[data-open="tutoSheet"]')) { if (!v.dataset.visto) { v.dataset.visto = 1; ir(+v.dataset.t0 || 0); } else v.play().catch(() => {}); }
+  if (e.target.closest('[data-close="tutoSheet"]') || e.target.id === 'tutoSheet') { try { v.pause(); } catch (er) {} }
+});
+setTimeout(() => { const tip = document.getElementById('ionTip'); if (tip) tip.hidden = true; }, 9000);
+
+/* ---------- respaldo: copiar, descargar, restaurar ---------- */
+O.respaldo = (tool, store, alRestaurar) => {
+  const area = O.$('#bkText');
+  const pack = () => JSON.stringify({app: 'optimion', tool, v: 1, fecha: new Date().toISOString(), data: store.data});
+  const refrescar = () => { area.value = pack(); };
+  O.$('#bkOpen')?.addEventListener('click', () => { refrescar(); O.abrir('bkSheet'); });
+  O.$('#bkCopy').addEventListener('click', async () => {
+    refrescar();
+    try { await navigator.clipboard.writeText(area.value); O.toast('Respaldo copiado'); }
+    catch (e) { area.focus(); area.select(); O.toast('Selecciona el texto y cópialo'); }
+  });
+  let downloads = null;
+  const dl = O.$('#bkDown');
+  const puedeBlob = !!window.OPTIMION_APP;
+  if (puedeBlob) dl.hidden = false;
+  if (window.claude && window.claude.use) window.claude.use('downloads').then(d => { downloads = d; if (d) dl.hidden = false; }).catch(() => {});
+  dl.addEventListener('click', async () => {
+    const name = `optimion-${tool}-${new Date().toISOString().slice(0, 10)}.json`;
+    const txt = pack();
+    try {
+      if (downloads) { await downloads.save({filename: name, data: txt}); return; }
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], {type: 'application/json'})); a.download = name; a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    } catch (e) { O.toast('No se pudo descargar. Usa «Copiar».'); }
+  });
+  const restaurar = txt => {
+    try {
+      const j = JSON.parse(txt);
+      if (j.app !== 'optimion' || j.tool !== tool || !j.data) throw 0;
+      store.reemplazar(j.data); alRestaurar(); O.cerrar('bkSheet'); O.toast('Datos restaurados');
+    } catch (e) { O.toast('Ese respaldo no es de esta calculadora'); }
+  };
+  O.$('#bkRestore').addEventListener('click', () => restaurar(area.value));
+  O.$('#bkFile').addEventListener('change', e => {
+    const f = e.target.files[0]; if (!f) return;
+    const r = new FileReader(); r.onload = () => restaurar(String(r.result)); r.readAsText(f); e.target.value = '';
+  });
+};
+
+/* ---------- conexión ---------- */
+const net = () => { const p = O.$('#netPill'); if (!p) return; const on = navigator.onLine; p.className = 'pill' + (on ? '' : ' off'); p.querySelector('.lbl').textContent = on ? 'En línea' : 'Sin conexión'; };
+addEventListener('online', net); addEventListener('offline', net);
+
+/* ---------- luz del vidrio ---------- */
+if (!REDUCED) {
+  let raf = 0, ev = null;
+  addEventListener('pointermove', e => { ev = e; if (!raf) raf = requestAnimationFrame(() => {
+    raf = 0;
+    document.querySelectorAll('.glass').forEach(g => {
+      const r = g.getBoundingClientRect();
+      if (ev.clientY < r.top - 200 || ev.clientY > r.bottom + 200) return;
+      g.style.setProperty('--mx', (ev.clientX - r.left) + 'px'); g.style.setProperty('--my', (ev.clientY - r.top) + 'px');
+    });
+  }); }, {passive: true});
+}
+
+/* ---------- app instalable (solo en la versión PWA) ---------- */
+const pintar = el => el.style.setProperty('--p', ((el.value - el.min) / (el.max - el.min) * 100) + '%');
+let listo = false;
+O.iniciar = () => {
+  document.querySelectorAll('input[type=range]').forEach(pintar);
+  if (listo) return; listo = true;
+  net();
+  document.addEventListener('input', e => { if (e.target.type === 'range') pintar(e.target); });
+  if (window.OPTIMION_APP && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+};
+})();
+
+</script>
+<div class="field-bg" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<header class="top glass strong"><span class="logo"><svg viewBox="-150 -150 300 300" aria-hidden="true"><defs><clipPath id="lgc"><circle cx="-38.9" cy="38.9" r="110"/></clipPath></defs><circle cx="-38.9" cy="38.9" r="110" fill="currentColor"/><circle cx="38.9" cy="-38.9" r="110" fill="currentColor"/><circle cx="38.9" cy="-38.9" r="110" fill="#D7FF3C" clip-path="url(#lgc)"/></svg><b>OPTIMION</b></span><span class="tool mono">Calculadora de precios</span><span class="sp"></span><span class="pill" id="netPill"><span class="dot"></span><span class="lbl">En línea</span></span><span class="pill" id="savePill"><span class="dot"></span><span class="lbl">Guardado en este dispositivo</span></span><button class="iconbtn dark" id="dlOpen" type="button" aria-label="Descargar precios en PDF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-4-4m4 4 4-4M5 21h14"/></svg><span class="lbl">Descargar resultado</span></button></header>
+<dialog class="sheet" id="dlSheet" aria-labelledby="dlh"><div class="sheet-in glass strong">
+  <button class="x sheet-x" type="button" data-close="dlSheet" aria-label="Cerrar">×</button>
+  <div id="dlPaso">
+    <h3 id="dlh">¿A dónde te enviamos los precios de tu clínica?</h3>
+    <p>Deja tus datos y descarga tus precios recomendados en PDF.</p>
+    <iframe id="dlFrame" title="Formulario de registro" data-src="https://api.leadconnectorhq.com/widget/form/pR33SBnu0FYW5L30ii0K" style="width:100%;height:600px;border:0;border-radius:18px;background:#fff"></iframe>
+  </div>
+  <div id="dlListo" hidden>
+    <h3>Tus precios están listos</h3>
+    <p id="dlListoTxt">Gracias por registrarte. Descarga los precios de tu clínica.</p>
+    <div class="actions"><button class="btn dark" id="dlGo" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-4-4m4 4 4-4M5 21h14"/></svg>Descargar mis precios (PDF)</button></div>
+  </div>
+</div></dialog>
+
+<style>
+.tr-row{grid-template-columns:minmax(140px,1.4fr) 84px 96px 96px 96px 64px 84px minmax(176px,1.2fr) 32px}
+.tr-row .inp{padding:0 9px}
+.tr-row .state{white-space:normal;line-height:1.2}
+.tr-row .rec{font-family:var(--body);font-weight:600;font-size:17px;letter-spacing:-.02em}
+.tbl-scroll{overflow-x:auto;margin:0 -6px;padding:0 6px}
+.tbl-scroll .rows{min-width:960px}
+@container (max-width:960px){
+  .tbl-scroll .rows{min-width:0}
+  .tr-row.head{display:none}
+  .tr-row{grid-template-columns:1fr 1fr;gap:10px 14px;padding:16px 0;position:relative}
+  .tr-row > *{display:flex;justify-content:space-between;align-items:center;gap:10px;min-width:0}
+  .tr-row > [data-l]::before{content:attr(data-l);font-family:var(--mono);font-weight:500;font-size:11px;color:var(--muted)}
+  .tr-row .c-name{grid-column:1/-1;padding-right:40px}
+  .tr-row .c-state{grid-column:1/-1}
+  .tr-row .c-x{position:absolute;right:0;top:20px}
+  .tr-row .out{justify-content:space-between}
+}
+@container (max-width:380px){.tr-row{grid-template-columns:minmax(0,1fr)}}
+#dlPaso,#dlListo{display:flex;flex-direction:column;gap:16px}
+#dlPaso h3,#dlListo h3{padding-right:28px}
+@media (max-width:640px){.iconbtn#dlOpen .lbl{display:inline}}
+</style>
+
+<main class="page">
+  <section class="hero">
+    <div class="rise">
+      <div class="eyebrow mono">Precios · Para clínicas dentales</div>
+      <h1>Tu precio sale de tus números, no del de al lado.</h1>
+    </div>
+    <div class="hero-side rise d1">
+      <p>Anota lo que te cuesta tener la clínica abierta, cuántas horas facturas de verdad y cuánto quieres ganar. Te decimos cuánto cobrar por cada tratamiento.</p>
+      <div class="demo" id="demo"><span class="tag">Datos de ejemplo</span>Reemplázalos por los tuyos. <button class="link" id="blank" type="button">Empezar en blanco</button></div>
+    </div>
+  </section>
+
+  <div class="layout">
+    <div class="col">
+      <section class="card glass rise d2" aria-labelledby="t1">
+        <div class="card-h"><span class="step">Paso 1 de 3</span><h2 id="t1">Costos fijos del mes</h2>
+          <div class="total"><span class="mono">Total</span><b class="num" id="totFijos">$0</b></div></div>
+        <p class="hint">Lo que pagas cada mes aunque no atiendas a nadie. Incluye tu sueldo: si no lo pones, tu precio sale engañosamente bajo.</p>
+        <div class="fields" id="fijos"></div>
+      </section>
+
+      <section class="card glass rise d3" aria-labelledby="t2">
+        <div class="card-h"><span class="step">Paso 2 de 3</span><h2 id="t2">Capacidad y meta</h2></div>
+        <p class="hint">Cuántas horas de sillón facturas de verdad y cuánto decides ganar. No lo que te queda después.</p>
+        <div class="fields" id="cap"></div>
+        <div class="kpis">
+          <div class="kpi"><span class="mono">Horas facturables al mes</span><b class="num" id="kHoras">0</b></div>
+          <div class="kpi"><span class="mono">Costo fijo por hora</span><b class="num" id="kFijo">$0</b></div>
+          <div class="kpi"><span class="mono">Meta por hora</span><b class="num" id="kMeta">$0</b></div>
+        </div>
+      </section>
+    </div>
+
+    <aside class="result glass strong rise d2" aria-live="polite">
+      <span class="mono">Tu sillón cuesta</span>
+      <div class="big num"><span id="rFijo">$0</span><small>por hora</small></div>
+      <p class="say" id="rSay"></p>
+      <div>
+        <span class="mono">Cuánto le falta subir a cada tratamiento</span>
+        <div class="hbars" id="rBars" style="margin-top:12px"></div>
+      </div>
+      <div class="note" id="rNote"></div>
+      <div class="actions">
+        <button class="btn dark" id="saveVer" type="button">Guardar esta versión</button>
+        <button class="btn" type="button" data-open="histSheet">Versiones <span class="num" id="verCount"></span></button>
+      </div>
+    </aside>
+  </div>
+
+  <section class="card glass rise d4" aria-labelledby="t3">
+    <div class="card-h"><span class="step">Paso 3 de 3</span><h2 id="t3">Tus tratamientos</h2></div>
+    <p class="hint">Tiempo real de sillón (con preparación y limpieza) y lo que gastas en materiales y laboratorio. Escribe tu precio actual para compararlo.</p>
+    <div class="tbl-scroll"><div class="rows" id="trat"></div></div>
+    <button class="add" id="addT" type="button">+ Agregar tratamiento</button>
+    <p class="hint" style="font-size:13.5px"><b>Mínimo</b>: cubre materiales, laboratorio y el costo fijo de esas horas, más comisión e impuesto. <b>Recomendado</b>: además cumple tu meta de ganancia. Horas: 0,5 es media hora.</p>
+  </section>
+
+  <p class="voz rise d4">Un precio basado en tus datos no necesita mirar al de al lado.</p>
+</main>
+
+<dialog class="sheet" id="histSheet" aria-labelledby="hh"><div class="sheet-in glass strong">
+  <button class="x sheet-x" type="button" data-close="histSheet" aria-label="Cerrar">×</button>
+  <h3 id="hh">Versiones guardadas</h3>
+  <p>Guarda una versión cada vez que cambien tus costos o tus precios, y compara.</p>
+  <div class="hist" id="hist"></div>
+</div></dialog>
+
+<script>
+(function(){
+const {n, money, miles, esc, $, clone, tween} = O;
+const EJ = {
+  fijos: [
+    {id:'arriendo', l:'Arriendo del local', v:1200},
+    {id:'equipo', l:'Sueldos del equipo', s:'Con cargas sociales', v:1800},
+    {id:'tusueldo', l:'Tu sueldo fijo', s:'Lo que te asignas cada mes', v:2500},
+    {id:'servicios', l:'Luz, agua, internet', v:250},
+    {id:'software', l:'Software y agenda', v:80},
+    {id:'contador', l:'Contador', v:150},
+    {id:'marketing', l:'Marketing', v:300},
+    {id:'mant', l:'Mantenimiento de equipos', v:150},
+    {id:'seguros', l:'Seguros y permisos', s:'Si es anual, divide entre 12', v:100},
+    {id:'cuotas', l:'Cuotas de préstamos o leasing', v:400},
+    {id:'otros', l:'Otros', v:150}
+  ],
+  cap: {sillones:1, dias:22, horas:8, ocup:70, meta:2000, tarjeta:3, impuesto:0},
+  trat: [
+    {n:'Limpieza y profilaxis', h:0.5, m:10, lab:0, p:30},
+    {n:'Resina simple', h:0.75, m:21, lab:0, p:60},
+    {n:'Endodoncia unirradicular', h:1.5, m:40, lab:0, p:150},
+    {n:'Corona de porcelana', h:2, m:30, lab:120, p:350},
+    {n:'Blanqueamiento en consultorio', h:1.5, m:60, lab:0, p:180},
+    {n:'Control de ortodoncia', h:0.5, m:6, lab:0, p:50},
+    {n:'Extracción simple', h:0.5, m:12, lab:0, p:40}
+  ],
+  ejemplo: true, versiones: []
+};
+const CAP = [
+  {k:'sillones', l:'Sillones atendiendo a la vez', s:'2 sillones con 2 odontólogos = 2', c:'xs'},
+  {k:'dias', l:'Días de atención al mes', c:'xs'},
+  {k:'horas', l:'Horas de atención por día', u:'h', c:'xs'},
+  {k:'ocup', l:'Ocupación real de tu agenda', s:'Huecos, cancelaciones, inasistencias', range:true},
+  {k:'meta', l:'Ganancia mensual que quieres', s:'Además de tu sueldo', u:'$'},
+  {k:'tarjeta', l:'Comisión por pago con tarjeta', s:'Si casi todo es efectivo, 0', u:'%', c:'xs'},
+  {k:'impuesto', l:'Impuesto sobre cada venta', s:'Pregúntale a tu contador', u:'%', c:'xs'}
+];
+const st = O.store('optimion-precios-v3', EJ);
+let S = st.data;
+const box = (id, v, u, c) => `<span class="inp ${c || 's'}">${u === '$' ? '<span>$</span>' : ''}<input id="${id}" inputmode="decimal" autocomplete="off" value="${esc(v)}">${u && u !== '$' ? `<span>${u}</span>` : ''}</span>`;
+
+function build(){
+  S = st.data;
+  $('#fijos').innerHTML = S.fijos.map(f => `<div class="f"><label for="fx-${f.id}">${esc(f.l)}${f.s ? `<small>${esc(f.s)}</small>` : ''}</label>${box('fx-' + f.id, f.v, '$', ' ')}</div>`).join('');
+  $('#cap').innerHTML = CAP.map(c => c.range
+    ? `<div class="f"><label for="cp-${c.k}">${c.l}<small>${c.s}</small></label><span class="range"><input type="range" id="cp-${c.k}" min="30" max="100" step="5" value="${esc(S.cap[c.k])}"><output id="o-${c.k}">${esc(S.cap[c.k])}%</output></span></div>`
+    : `<div class="f"><label for="cp-${c.k}">${c.l}${c.s ? `<small>${c.s}</small>` : ''}</label>${box('cp-' + c.k, S.cap[c.k], c.u, c.c || ' ')}</div>`).join('');
+  $('#trat').innerHTML = `<div class="row tr-row head"><span>Tratamiento</span><span>Horas de sillón</span><span>Materiales</span><span>Laboratorio</span><span>Precio actual</span><span style="text-align:right">Mínimo</span><span style="text-align:right">Recomendado</span><span>Lectura</span><span></span></div>` +
+    S.trat.map((t, i) => `<div class="row tr-row">
+      <div class="c-name"><input class="name" id="tn-${i}" value="${esc(t.n)}" placeholder="Nombre del tratamiento" aria-label="Nombre del tratamiento"></div>
+      <div data-l="Horas">${box('th-' + i, t.h, 'h', 'xs')}</div>
+      <div data-l="Materiales">${box('tm-' + i, t.m, '$', 'xs')}</div>
+      <div data-l="Laboratorio">${box('tl-' + i, t.lab, '$', 'xs')}</div>
+      <div data-l="Precio actual">${box('tp-' + i, t.p, '$', 'xs')}</div>
+      <div class="out muted" data-l="Mínimo" id="mn-${i}"></div>
+      <div class="out rec" data-l="Recomendado" id="rc-${i}"></div>
+      <div class="c-state" id="es-${i}"></div>
+      <div class="c-x"><button class="x" type="button" data-del="${i}" aria-label="Quitar tratamiento">×</button></div>
+    </div>`).join('');
+  $('#demo').hidden = !S.ejemplo;
+  O.iniciar();
+}
+
+function calc(D = S){
+  const fijos = D.fijos.reduce((a, f) => a + n(f.v), 0), c = D.cap;
+  const horas = n(c.sillones) * n(c.dias) * n(c.horas) * n(c.ocup) / 100;
+  const fijoH = horas > 0 ? fijos / horas : 0, metaH = horas > 0 ? n(c.meta) / horas : 0;
+  const desc = Math.max(.05, 1 - n(c.tarjeta) / 100 - n(c.impuesto) / 100);
+  const filas = D.trat.map(t => {
+    const h = n(t.h); if (!(h > 0)) return null;
+    const costo = n(t.m) + n(t.lab) + h * fijoH;
+    const min = costo / desc, rec = (costo + h * metaH) / desc, p = n(t.p);
+    const est = p > 0 ? (p < min ? 'bad' : (p < rec ? 'warn' : 'ok')) : 'none';
+    return {n: t.n || 'Tratamiento', min, rec, p, est, falta: p > 0 ? rec / p - 1 : null};
+  });
+  return {fijos, horas, fijoH, metaH, filas};
+}
+
+function render(){
+  const r = calc();
+  tween($('#totFijos'), r.fijos, v => money(v));
+  tween($('#kHoras'), r.horas, v => miles(v, 1));
+  tween($('#kFijo'), r.fijoH, v => money(v, 2));
+  tween($('#kMeta'), r.metaH, v => money(v, 2));
+  tween($('#rFijo'), r.fijoH, v => money(v));
+  $('#rSay').innerHTML = r.horas > 0
+    ? `aunque esté vacío. Cada hora de sillón debe producir <span class="lens-mark num">${money(r.fijoH + r.metaH)}</span> antes de materiales para pagar la clínica y cumplir tu meta.`
+    : 'Completa el paso 2 para calcular tus horas.';
+  let cnt = {bad:0, warn:0, ok:0}, peor = null;
+  r.filas.forEach((f, i) => {
+    $('#mn-' + i).textContent = f ? money(f.min) : '—';
+    $('#rc-' + i).textContent = f ? money(f.rec) : '—';
+    let h = '';
+    if (f) {
+      if (f.est === 'bad') h = `<span class="state bad">Pierdes plata · sube ${Math.round(f.falta * 100)} %</span>`;
+      else if (f.est === 'warn') h = `<span class="state">Cubre costos · falta ${Math.round(f.falta * 100)} %</span>`;
+      else if (f.est === 'ok') h = '<span class="state ok">Cumple tu meta</span>';
+      else h = '<span class="state none">Escribe tu precio actual</span>';
+      if (f.est !== 'none') cnt[f.est]++;
+      if (f.est === 'bad' && (!peor || f.min - f.p > peor.min - peor.p)) peor = f;
+    }
+    $('#es-' + i).innerHTML = h;
+  });
+  const conFalta = r.filas.filter(f => f && f.falta != null).sort((a, b) => b.falta - a.falta).slice(0, 6);
+  const maxF = Math.max(.01, ...conFalta.map(f => Math.max(0, f.falta)));
+  $('#rBars').innerHTML = conFalta.length ? conFalta.map(f => `<div class="hb"><span title="${esc(f.n)}">${esc(f.n)}</span><span class="track"><span class="fill" style="width:${Math.max(0, f.falta) / maxF * 100}%;${f.est === 'bad' ? 'background:var(--senal)' : ''}"></span></span><b>${f.falta > 0 ? '+' + Math.round(f.falta * 100) + '%' : 'OK'}</b></div>`).join('')
+    : '<p class="empty">Escribe tus precios actuales para comparar.</p>';
+  const note = $('#rNote');
+  if (peor) { note.className = 'note alert'; note.innerHTML = `<span class="mono">Lo primero que cambiaría</span><b>${esc(peor.n)}</b>: lo cobras ${money(peor.p)} y pierdes ${money(peor.min - peor.p)} cada vez. Para cumplir tu meta, cóbralo a <b>${money(peor.rec)}</b>.`; }
+  else if (cnt.warn) { note.className = 'note'; note.innerHTML = `<span class="mono">Lo primero que cambiaría</span>Ningún tratamiento te hace perder plata, pero ${cnt.warn} solo cubren costos. Súbelos para cumplir tu meta.`; }
+  else if (cnt.ok) { note.className = 'note'; note.innerHTML = '<span class="mono">Resultado</span>Todos tus precios cumplen tu meta. Revísalos cuando cambien tus costos.'; }
+  else { note.className = 'note'; note.innerHTML = 'Escribe tu precio actual en el paso 3 para ver qué tratamientos te hacen perder plata.'; }
+  $('#verCount').textContent = S.versiones.length ? `(${S.versiones.length})` : '';
+  renderHist();
+}
+
+function renderHist(){
+  const H = S.versiones;
+  $('#hist').innerHTML = H.length ? H.slice().reverse().map(v => `<div class="hrow"><div><b>${esc(v.nombre)}</b><small>${new Date(v.fecha).toLocaleDateString('es', {day:'numeric', month:'short', year:'numeric'})} · sillón ${money(v.fijoH)}/h · ${v.perdida} en pérdida</small></div>
+    <button class="btn" type="button" data-load="${v.id}">Abrir</button><button class="x" type="button" data-delv="${v.id}" aria-label="Borrar versión">×</button></div>`).join('')
+    : '<p class="empty">Todavía no guardas versiones. Usa «Guardar esta versión» cuando termines.</p>';
+}
+
+const touch = () => { if (S.ejemplo) { S.ejemplo = false; $('#demo').hidden = true; } st.save(); render(); };
+document.addEventListener('input', e => {
+  const id = e.target.id || '';
+  if (id.startsWith('fx-')) { const f = S.fijos.find(f => f.id === id.slice(3)); if (f) f.v = e.target.value; }
+  else if (id.startsWith('cp-')) { S.cap[id.slice(3)] = e.target.value; if (id === 'cp-ocup') $('#o-ocup').textContent = e.target.value + '%'; }
+  else if (/^t[nhmlp]-\d+$/.test(id)) { const t = S.trat[+id.split('-')[1]]; t[{tn:'n', th:'h', tm:'m', tl:'lab', tp:'p'}[id.slice(0, 2)]] = e.target.value; }
+  else return;
+  touch();
+});
+document.addEventListener('click', e => {
+  const d = e.target.closest('[data-del]');
+  if (d) { S.trat.splice(+d.dataset.del, 1); build(); touch(); return; }
+  const l = e.target.closest('[data-load]');
+  if (l) { const v = S.versiones.find(v => v.id === l.dataset.load); if (v) { Object.assign(S, clone(v.data)); S.ejemplo = false; build(); st.save(); render(); O.cerrar('histSheet'); O.toast('Versión abierta: ' + v.nombre); } return; }
+  const dv = e.target.closest('[data-delv]');
+  if (dv) { S.versiones = S.versiones.filter(v => v.id !== dv.dataset.delv); st.save(); render(); return; }
+  if (e.target.id === 'addT') { S.trat.push({n:'', h:1, m:'', lab:'', p:''}); build(); touch(); $('#tn-' + (S.trat.length - 1)).focus(); }
+  if (e.target.id === 'blank') { S.fijos.forEach(f => f.v = ''); S.cap = {sillones:1, dias:'', horas:'', ocup:70, meta:'', tarjeta:'', impuesto:''}; S.trat = EJ.trat.map(t => ({n:t.n, h:'', m:'', lab:'', p:''})); S.ejemplo = false; build(); st.save(); render(); }
+  if (e.target.id === 'saveVer') {
+    const r = calc(); const d = new Date();
+    S.versiones.push({id: 'v' + d.getTime(), nombre: 'Precios ' + d.toLocaleDateString('es', {day:'numeric', month:'long'}), fecha: d.toISOString(), fijoH: r.fijoH,
+      perdida: r.filas.filter(f => f && f.est === 'bad').length, data: clone({fijos:S.fijos, cap:S.cap, trat:S.trat})});
+    S.versiones = S.versiones.slice(-24); st.save(); render(); O.toast('Versión guardada en este dispositivo');
+  }
+});
+
+/* ---------- descargar precios en PDF (con registro previo en GHL) ---------- */
+const regKey = 'optimion-precios-registro';
+let registrado = false;
+try { registrado = localStorage.getItem(regKey) === '1'; } catch (e) {}
+const hayDatos = () => { const r = calc(); return r.horas > 0 && r.filas.some(f => f); };
+let pdfLib = null;
+const cargarPdf = () => pdfLib || (pdfLib = new Promise((ok, mal) => {
+  if (window.jspdf) return ok(window.jspdf);
+  const s = document.createElement('script');
+  s.src = 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
+  s.onload = () => window.jspdf ? ok(window.jspdf) : mal(new Error('jsPDF'));
+  s.onerror = () => { pdfLib = null; mal(new Error('jsPDF')); };
+  document.head.appendChild(s);
+}));
+setTimeout(() => cargarPdf().catch(() => {}), 1500);
+const pdfInforme = jsPDF => {
+  const r = calc();
+  const $$ = (v, d = 0) => (v < 0 ? '-$' : '$') + miles(Math.abs(v), d);   // signo ASCII: el «−» no existe en la fuente del PDF
+  const doc = new jsPDF({unit: 'pt', format: 'a4'});
+  const W = 595, X = 48, R = W - 48, H = doc.internal.pageSize.getHeight();
+  const TINTA = [5, 6, 11], GRIS = [107, 109, 118], LINEA = [227, 227, 230], ITEM = [231, 232, 239], LIMA = [215, 255, 60], SENAL = [255, 90, 54];
+  doc.setFillColor(...TINTA); doc.rect(0, 0, W, 78, 'F');
+  doc.setFillColor(...LIMA); doc.circle(X + 9, 39, 9, 'F');
+  doc.setTextColor(255, 255, 255); doc.setFont('helvetica', 'bold'); doc.setFontSize(15); doc.text('OPTIMION', X + 26, 44);
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(10); doc.setTextColor(190, 192, 200); doc.text('Calculadora de precios · Para clínicas dentales', R, 44, {align: 'right'});
+  let y = 128;
+  doc.setTextColor(...GRIS); doc.setFontSize(11); doc.text('Tu sillón cuesta', X, y);
+  y += 46; doc.setFont('helvetica', 'bold'); doc.setFontSize(44); doc.setTextColor(...TINTA); doc.text($$(r.fijoH), X, y);
+  const wn = doc.getTextWidth($$(r.fijoH)); doc.setFont('helvetica', 'normal'); doc.setFontSize(13); doc.setTextColor(...GRIS); doc.text('por hora, aunque esté vacío', X + wn + 10, y);
+  y += 24; doc.setFontSize(11.5); doc.setTextColor(...TINTA);
+  const intro = doc.splitTextToSize(`Cada hora de sillón debe producir ${$$(r.fijoH + r.metaH)} antes de materiales para pagar la clínica y cumplir tu meta.`, R - X);
+  doc.text(intro, X, y);
+  y += intro.length * 15 + 14;
+  const kp = [['Costos fijos del mes', $$(r.fijos)], ['Horas facturables', miles(r.horas, 1)], ['Costo fijo por hora', $$(r.fijoH, 2)], ['Meta por hora', $$(r.metaH, 2)]];
+  const kw = (R - X - 24) / 4;
+  kp.forEach(([l, v], i) => { const kx = X + i * (kw + 8); doc.setFillColor(...ITEM); doc.roundedRect(kx, y, kw, 54, 10, 10, 'F');
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5); doc.setTextColor(...GRIS); doc.text(l, kx + 10, y + 19);
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(14); doc.setTextColor(...TINTA); doc.text(v, kx + 10, y + 41); });
+  y += 54 + 18;
+  // lo primero que cambiaría
+  let peor = null, warn = 0, ok = 0;
+  r.filas.forEach(f => { if (!f) return; if (f.est === 'warn') warn++; if (f.est === 'ok') ok++;
+    if (f.est === 'bad' && (!peor || f.min - f.p > peor.min - peor.p)) peor = f; });
+  const consejo = peor ? `${peor.n}: lo cobras ${$$(peor.p)} y pierdes ${$$(peor.min - peor.p)} cada vez. Para cumplir tu meta, cóbralo a ${$$(peor.rec)}.`
+    : warn ? `Ningún tratamiento te hace perder plata, pero ${warn} solo cubren costos. Súbelos para cumplir tu meta.`
+    : ok ? 'Todos tus precios cumplen tu meta. Revísalos cuando cambien tus costos.'
+    : 'Escribe tu precio actual de cada tratamiento para ver cuáles te hacen perder plata.';
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(11.5);
+  const lin = doc.splitTextToSize(consejo, R - X - 32), alto = lin.length * 16 + 44;
+  doc.setFillColor(...(peor ? [255, 228, 221] : ITEM)); doc.roundedRect(X, y, R - X, alto, 12, 12, 'F');
+  doc.setFont('helvetica', 'bold'); doc.setFontSize(9.5); doc.setTextColor(...GRIS); doc.text('LO PRIMERO QUE CAMBIARÍA', X + 16, y + 20);
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(11.5); doc.setTextColor(...TINTA); doc.text(lin, X + 16, y + 40);
+  y += alto + 34;
+  // tabla de tratamientos
+  const C = {hor: X + 196, act: X + 262, min: X + 328, rec: X + 400, lec: X + 412};
+  const cabecera = () => {
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(8.5); doc.setTextColor(...GRIS);
+    doc.text('TRATAMIENTO', X, y); doc.text('HORAS', C.hor, y, {align: 'right'}); doc.text('ACTUAL', C.act, y, {align: 'right'});
+    doc.text('MÍNIMO', C.min, y, {align: 'right'}); doc.text('RECOMENDADO', C.rec, y, {align: 'right'}); doc.text('LECTURA', C.lec, y);
+    y += 24;
+  };
+  cabecera();
+  S.trat.forEach((t, i) => {
+    const f = r.filas[i]; if (!f) return;
+    if (y > H - 80) { doc.addPage(); y = 60; cabecera(); }
+    doc.setDrawColor(...LINEA); doc.setLineWidth(.8); doc.line(X, y - 15, R, y - 15);
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(10); doc.setTextColor(...TINTA);
+    doc.text(doc.splitTextToSize(f.n, 150)[0], X, y);
+    doc.text(String(n(t.h)).replace('.', ',') + ' h', C.hor, y, {align: 'right'});
+    doc.text(f.p > 0 ? $$(f.p) : '-', C.act, y, {align: 'right'});
+    doc.setTextColor(...GRIS); doc.text($$(f.min), C.min, y, {align: 'right'});
+    doc.setFont('helvetica', 'bold'); doc.setTextColor(...TINTA); doc.text($$(f.rec), C.rec, y, {align: 'right'});
+    const lec = f.est === 'bad' ? `Pierdes plata · sube ${Math.round(f.falta * 100)} %` : f.est === 'warn' ? `Cubre costos · falta ${Math.round(f.falta * 100)} %` : f.est === 'ok' ? 'Cumple tu meta' : 'Sin precio actual';
+    doc.setFontSize(9); doc.setFont('helvetica', f.est === 'bad' ? 'bold' : 'normal'); doc.setTextColor(...(f.est === 'bad' ? SENAL : f.est === 'none' ? GRIS : TINTA));
+    doc.text(lec, C.lec, y);
+    y += 26;
+  });
+  doc.setDrawColor(...LINEA); doc.line(X, y - 15, R, y - 15);
+  y += 4; doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5); doc.setTextColor(...GRIS);
+  doc.text(doc.splitTextToSize('Mínimo: cubre materiales, laboratorio y el costo fijo de esas horas, más comisión e impuesto. Recomendado: además cumple tu meta de ganancia.', R - X), X, y);
+  doc.setDrawColor(...LINEA); doc.line(X, H - 42, R, H - 42);
+  doc.setFont('helvetica', 'bold'); doc.setFontSize(10); doc.setTextColor(...TINTA); doc.text('Dirige con claridad.', X, H - 24);
+  const hoy = new Date(); doc.setFont('helvetica', 'normal'); doc.setTextColor(...GRIS);
+  doc.text('Optimion · generado el ' + hoy.getDate() + '/' + (hoy.getMonth() + 1) + '/' + hoy.getFullYear(), R, H - 24, {align: 'right'});
+  return doc;
+};
+const descargar = async () => {
+  if (!hayDatos()) { O.toast('Completa tus costos, horas y tratamientos primero'); return; }
+  try {
+    const {jsPDF} = await cargarPdf(); const d = new Date();
+    pdfInforme(jsPDF).save(`optimion-precios-${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}.pdf`);
+  } catch (e) { O.toast('No se pudo crear el PDF. Revisa tu conexión e intenta de nuevo.'); }
+};
+const marcarRegistro = () => { registrado = true; try { localStorage.setItem(regKey, '1'); } catch (e) {} };
+const mostrarListo = () => {
+  $('#dlPaso').hidden = true; $('#dlListo').hidden = false;
+  const ok = hayDatos();
+  $('#dlGo').hidden = !ok;
+  $('#dlListoTxt').textContent = ok ? 'Gracias por registrarte. Descarga los precios de tu clínica.'
+    : 'Gracias por registrarte. Completa tus costos, horas y tratamientos y luego descarga desde el botón de arriba.';
+  O.abrir('dlSheet');
+};
+$('#dlOpen').addEventListener('click', () => {
+  if (!hayDatos()) { O.toast('Completa tus costos, horas y tratamientos primero'); return; }
+  if (registrado) { descargar(); return; }
+  const fr = $('#dlFrame'); if (!fr.src) fr.src = fr.dataset.src;
+  $('#dlPaso').hidden = false; $('#dlListo').hidden = true; O.abrir('dlSheet');
+});
+$('#dlGo').addEventListener('click', () => { O.cerrar('dlSheet'); descargar(); });
+// El formulario de GHL avisa a esta página cuando se envía.
+addEventListener('message', e => {
+  const fr = $('#dlFrame');
+  if (!fr || e.source !== fr.contentWindow || !Array.isArray(e.data) || e.data[0] !== 'set-sticky-contacts') return;
+  if (!$('#dlSheet').open || $('#dlPaso').hidden) return;
+  marcarRegistro(); setTimeout(mostrarListo, 900);
+});
+
+build(); render();
+})();
+</script>
+
+<footer class="foot"><span class="slogan">Dirige con claridad.</span><span>Optimion · Las cifras de ejemplo son ilustrativas. Lo que escribes se guarda solo en este dispositivo.</span></footer>
+<div class="ion-tip glass strong" id="ionTip">¿Te explico cómo usarla?</div><button class="ion" type="button" data-open="tutoSheet" aria-label="Ver el tutorial con Ion"><span class="p"></span><span class="p"></span><span class="p"></span><span class="p"></span><span class="p"></span><span class="cara"><span class="ojo"></span><span class="ojo"></span></span></button><dialog class="sheet tuto" id="tutoSheet" aria-labelledby="tth"><div class="sheet-in glass strong"><button class="x sheet-x" type="button" data-close="tutoSheet" aria-label="Cerrar">×</button><h3 id="tth">Ion te explica esta calculadora</h3><video id="tutoVid" src="https://files.leadconnectorhq.com/file/6b0519d58b5100b36ac51972/ion-precios.mp4" controls playsinline preload="metadata" data-t0="0" poster="https://files.leadconnectorhq.com/file/6b0519d0306ac23751c65a65/ion-precios.jpg"></video></div></dialog>
+
+
+</template>
+<script>
+(function(){
+  var host = document.getElementById("optimion-precios");
+  var tpl = document.getElementById("optimion-precios-doc");
+  if (!host || !tpl || document.getElementById("optimion-precios-frame")) return;
+  var f = document.createElement("iframe");
+  f.id = "optimion-precios-frame";
+  f.title = "Calculadora de precios Optimion";
+  f.setAttribute("allow", "fullscreen");
+  // Pantalla completa: la calculadora cubre toda la ventana, sin el marco ni los márgenes de la sección de GHL.
+  f.style.cssText = "position:fixed;top:0;left:0;right:0;bottom:0;width:100%;height:100%;border:0;margin:0;padding:0;background:#E6E7EB;z-index:2147483000;display:block";
+  host.style.cssText = "width:100%;height:1px;margin:0;padding:0";
+  var css = document.createElement("style");
+  css.textContent = "html,body{margin:0!important;padding:0!important;overflow:hidden!important;height:100%!important;background:#E6E7EB!important}";
+  document.head.appendChild(css);
+  // Va directo en <body> para que ningún contenedor de GHL lo recorte.
+  document.body.appendChild(f);
+  var d = f.contentDocument || f.contentWindow.document;
+  d.open();
+  d.write("<!doctype html><html lang=\"es\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1,viewport-fit=cover\"><style>:root{color-scheme:light}img{max-width:100%}[hidden]{display:none!important}</style></head><body>" + tpl.innerHTML + "</body></html>");
+  d.close();
+})();
+</script>
