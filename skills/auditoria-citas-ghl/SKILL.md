@@ -20,7 +20,7 @@ Si falta alguno de estos datos, preguntalo todo junto en un solo mensaje:
 - **Nombres de pacientes**: el informe NO lleva nombres. La lista con nombres y teléfonos va solo en el Excel.
 
 ## 1. Descargar los datos
-Desde la carpeta del proyecto (donde está el `.env`):
+Desde el repo `C:\PROYECTOS6\INVERS\invers-operaciones` (donde está el `.env` con los tokens por sede):
 ```
 node <skill>/scripts/recolectar.mjs --sede ASUNCION --desde 2026-10-01 --hasta 2026-12-31 --out data/auditorias/asuncion
 ```
@@ -57,15 +57,17 @@ Secciones (omití la que no tenga datos y renumerá):
 
 Reglas de redacción: español neutro rioplatense/latino según la sede, frases cortas, cada número con su base ("de 109", "en noviembre"). Nada de nombres de pacientes en el HTML.
 
-Guardá el HTML en `docs/auditoria-<tema>-<sede>.html` y publicalo con la herramienta Artifact (icono `chart`). Si ya existe una auditoría de esa sede publicada en esta conversación, republicá el mismo archivo para conservar el enlace.
+Guardá el HTML en `clientes/<cliente>-<sede>/auditoria-<tema>-<sede>.html` (ej. `clientes/capilea-belgrano/`) y publicalo con la herramienta Artifact (icono `chart`). Si ya existe una auditoría de esa sede publicada en esta conversación, republicá el mismo archivo para conservar el enlace.
 
 ## 4. Excel de abandono
 ```
-python <skill>/scripts/excel_abandono.py data/auditorias/asuncion/metricas.json docs/pacientes-abandonaron-tratamiento-<sede>.xlsx
+python <skill>/scripts/excel_abandono.py data/auditorias/asuncion/metricas.json privado/<cliente>-<sede>/pacientes-abandonaron-tratamiento-<sede>.xlsx
 ```
-Si falta `openpyxl`, instalalo con `pip install openpyxl`. Entregá el archivo con SendUserFile y abrí la carpeta si el usuario lo pide.
+Si falta `openpyxl`, instalalo con `pip install openpyxl`. El Excel va siempre en `privado/` (no se sube a git). Entregá el archivo con SendUserFile y abrí la carpeta si el usuario lo pide.
 
 ## 5. Cierre
+Hacé commit del HTML en una rama `auditoria/<cliente>-<sede>` (nunca del Excel ni de `data/`) si el usuario lo aprueba.
+
 Decile al usuario, en pocas líneas: los 4 o 5 hallazgos principales, el enlace del informe, dónde quedó el Excel y qué datos son aproximados (motivos y canal se clasifican por palabras clave). Recordale que el Artifact es privado hasta que lo comparta y que el Excel tiene datos personales.
 
 ## Agregar una sede nueva
