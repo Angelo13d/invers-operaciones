@@ -1,0 +1,499 @@
+<!-- EJEMPLO COMPLETO: auditoría de Capilea Asunción (27/11/2026). Copiá la estructura, el CSS y el tono; reemplazá todos los números y textos con los de metricas.json de la sede. -->
+<title>Auditoría de evaluaciones · Capilea Asunción</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: informe de una columna con cuadrícula de fondo; cada sección numerada como en el informe de Invers. */
+:root {
+  --bg: #f2efe9; --grid: rgba(60, 50, 30, .05); --paper: #f8f6f2; --ink: #171614; --muted: #6d6a64; --line: #d9d4ca;
+  --bar: #171614; --track: #e6e1d8; --good: #2f6a45; --bad: #9a3328; --chip: #171614; --chip-fg: #f8f6f2; --nuevo: #2d5fa8; --exist: #c9c2b4;
+  --sans: "Inter Tight", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #161513; --grid: rgba(255, 245, 225, .04); --paper: #1f1d1a; --ink: #ece8e1; --muted: #a39e95; --line: #35322d;
+  --bar: #ece8e1; --track: #2e2b27; --good: #7fc79a; --bad: #ec8f84; --chip: #ece8e1; --chip-fg: #161513; --nuevo: #7fa8e8; --exist: #4a4640; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #161513; --grid: rgba(255, 245, 225, .04); --paper: #1f1d1a; --ink: #ece8e1; --muted: #a39e95; --line: #35322d;
+  --bar: #ece8e1; --track: #2e2b27; --good: #7fc79a; --bad: #ec8f84; --chip: #ece8e1; --chip-fg: #161513; --nuevo: #7fa8e8; --exist: #4a4640; color-scheme: dark; }
+body { background-color: var(--bg); background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px); background-size: 44px 44px; color: var(--ink); font-family: var(--sans); font-size: 15px; line-height: 1.55; }
+.wrap { max-width: 860px; margin: 0 auto; padding-block: 40px 72px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 72px; }
+.wrap > * { min-width: 0; }
+.mono { font-family: var(--mono); font-size: 11.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.logo { font-weight: 600; font-size: 20px; letter-spacing: -.02em; }
+h1 { font-size: clamp(38px, 7vw, 60px); font-weight: 600; letter-spacing: -.035em; line-height: 1.02; margin: 90px 0 18px; text-wrap: balance; }
+.lede { font-size: 19px; color: var(--muted); max-width: 52ch; margin: 0; }
+.meta { border-top: 1.5px solid var(--ink); margin-top: 48px; padding-top: 18px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap: 18px; }
+.meta b { display: block; font-weight: 600; margin-top: 6px; }
+.meta span { color: var(--muted); font-size: 13.5px; }
+.box { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 22px 24px; min-width: 0; }
+.box p { margin: 8px 0 0; }
+h2 { font-size: clamp(24px, 3.6vw, 30px); font-weight: 600; letter-spacing: -.02em; line-height: 1.15; margin: 8px 0 22px; text-wrap: balance; }
+h3 { font-size: 17px; font-weight: 600; margin: 32px 0 12px; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 14px; }
+.stat { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 20px 22px; }
+.stat b { display: block; font-size: 40px; font-weight: 600; letter-spacing: -.03em; line-height: 1; font-variant-numeric: tabular-nums; }
+.stat span { display: block; color: var(--muted); font-size: 13.5px; margin-top: 10px; }
+.causes { margin-top: 28px; display: grid; }
+.cause { display: grid; grid-template-columns: 44px 1fr; gap: 4px 12px; padding: 18px 0; border-bottom: 1px solid var(--line); }
+.cause .mono { padding-top: 3px; }
+.cause h4 { margin: 0; font-size: 17px; font-weight: 600; }
+.cause p { grid-column: 2; margin: 0; color: var(--ink); opacity: .85; }
+.works { margin-top: 28px; }
+.works .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 16px 28px; margin-top: 14px; }
+.works .grid p { margin: 0; }
+.works strong { color: var(--good); font-weight: 600; }
+.bars { display: grid; gap: 12px; margin-top: 14px; }
+.bar { display: grid; grid-template-columns: minmax(110px, 190px) 1fr 64px; gap: 14px; align-items: center; font-size: 14.5px; }
+.bar .t { height: 16px; background: var(--track); border-radius: 3px; overflow: hidden; }
+.bar .f { display: block; height: 100%; background: var(--bar); border-radius: 3px; }
+.bar b { text-align: right; font-variant-numeric: tabular-nums; }
+.bar small { color: var(--muted); font-size: 12px; font-weight: 400; }
+.foot-note { color: var(--muted); font-size: 13px; margin: 14px 0 0; }
+.tbl { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 14.5px; }
+th { font-family: var(--mono); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); font-weight: 400; text-align: left; padding: 10px 10px; border-bottom: 1.5px solid var(--ink); white-space: nowrap; }
+td { padding: 12px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+td.n, th.n { text-align: right; }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 16px; }
+.kv { display: grid; }
+.kv div { display: flex; justify-content: space-between; gap: 12px; padding: 11px 10px; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+.kv .hi { font-weight: 600; }
+.quotes { display: grid; gap: 12px; margin-top: 10px; }
+.quotes q { display: block; border-left: 3px solid var(--ink); padding-left: 14px; font-style: italic; quotes: "\201C" "\201D"; }
+.plan { display: grid; gap: 18px; }
+.plan .box h3 { margin: 0 0 6px; display: flex; justify-content: space-between; gap: 12px; align-items: center; }
+.chip { font-family: var(--mono); font-size: 10.5px; letter-spacing: .1em; padding: 4px 9px; border-radius: 5px; background: var(--chip); color: var(--chip-fg); font-weight: 500; }
+.chip.out { background: transparent; color: var(--ink); border: 1px solid var(--ink); }
+.step { display: grid; grid-template-columns: 36px 1fr; gap: 2px 10px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.step:last-child { border-bottom: none; }
+.step p { margin: 0; }
+.step .who { grid-column: 2; margin-top: 4px; }
+.bad { color: var(--bad); font-weight: 500; } .good { color: var(--good); font-weight: 500; }
+.checklist { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 10px; }
+.checklist li { display: flex; gap: 10px; align-items: flex-start; }
+.checklist li::before { content: ""; flex: none; width: 14px; height: 14px; border: 1.5px solid var(--ink); border-radius: 3px; margin-top: 4px; }
+.big { font-size: 20px; line-height: 1.45; margin: 8px 0 0; }
+.legend { display: flex; gap: 18px; flex-wrap: wrap; font-size: 13px; color: var(--muted); margin-bottom: 10px; }
+.legend i { display: inline-block; width: 11px; height: 11px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+.chart { overflow-x: auto; }
+.chart svg { min-width: 620px; }
+.pagefoot { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; border-top: 1px solid var(--line); padding-top: 14px; }
+@media (max-width: 520px) { .bar { grid-template-columns: 1fr 56px; } .bar .t { grid-column: 1 / -1; grid-row: 2; } }
+</style>
+
+<div class="wrap">
+
+  <section>
+    <div class="top"><span class="logo">invers.</span><span class="mono">Informe para la clínica · 27 nov 2026</span></div>
+    <h1>Auditoría de citas de evaluación</h1>
+    <p class="lede">Qué está funcionando, por qué se pierden pacientes nuevos antes de su primera evaluación y qué tiene que gestionar la clínica para recuperarlos.</p>
+    <div class="meta">
+      <div><span class="mono">Clínica</span><b>Capilea Asunción</b><span>Implante capilar y tratamientos capilares · Asunción, Paraguay</span></div>
+      <div><span class="mono">Periodo</span><b>1 octubre – 26 noviembre 2026</b><span>con foco en noviembre</span></div>
+      <div><span class="mono">Fuente</span><b>SmartInvers CRM</b><span>citas, conversaciones, oportunidades y recordatorios</span></div>
+    </div>
+    <div class="box" style="margin-top:36px">
+      <span class="mono">Cómo se hizo</span>
+      <p>Revisamos cada cita de evaluación (calendarios de consultas) desde octubre: 265 citas de 244 pacientes. Para cada una vimos cómo quedó registrada, cuánto esperó el paciente, qué recordatorios recibió y qué escribió alrededor de la cita. Además seguimos a las 794 personas nuevas que escribieron por primera vez en noviembre, desde el primer mensaje hasta la cita. No se modificó nada en el sistema. Solo la sección 11 incluye nombres, para que la clínica pueda llamar a los pacientes que dejaron su tratamiento.</p>
+    </div>
+  </section>
+
+  <section>
+    <span class="mono">01 · Resumen</span>
+    <h2>Quien agenda para el mismo día casi siempre llega. Con cada día de espera, llegan menos.</h2>
+    <div class="stats">
+      <div class="stat"><b>89%</b><span>asiste cuando la evaluación es el mismo día que agenda</span></div>
+      <div class="stat"><b>26%</b><span>asiste cuando la evaluación queda a 5–7 días</span></div>
+      <div class="stat"><b>94 de 109</b><span>evaluaciones perdidas (no llegó o canceló) que no volvieron a agendarse</span></div>
+    </div>
+    <div class="causes">
+      <div class="cause"><span class="mono">01</span><h4>La espera es lo que más baja la asistencia</h4><p>Mismo día: llega el 89%. A 1–2 días: 65%. A 3–4 días: 45%. A 5–7 días: 26%. La espera típica es corta (1.5 días en noviembre), pero 4 de cada 10 evaluaciones quedan a 3 días o más, y ahí se concentra la mayoría de las faltas.</p></div>
+      <div class="cause"><span class="mono">02</span><h4>En noviembre faltan más pacientes, y casi nadie los vuelve a llamar</h4><p>La asistencia bajó del 64% en octubre al 50% en noviembre, y el "no llegó" subió del 30% al 39%. De las 109 evaluaciones perdidas desde octubre, solo 15 pacientes tienen una cita nueva. Solo 19 de los 91 que no llegaron recibieron un mensaje para reagendar.</p></div>
+      <div class="cause"><span class="mono">03</span><h4>Muchas personas nuevas no contestan la primera respuesta</h4><p>En noviembre escribieron 794 personas nuevas y casi todas recibieron respuesta, pero 6 de cada 10 de las que no agendaron nunca contestaron ese primer mensaje. Ofrecer un horario concreto para hoy o mañana desde el inicio es la palanca más grande para sumar evaluaciones.</p></div>
+    </div>
+    <div class="box works">
+      <span class="mono">Lo que sí funciona</span>
+      <div class="grid">
+        <p><strong>Nadie queda sin respuesta.</strong> 784 de 794 personas nuevas recibieron respuesta: la mitad en menos de 10 minutos y 7 de cada 10 en menos de una hora.</p>
+        <p><strong>Registro de asistencia.</strong> El 99% de las evaluaciones que ya pasaron está marcada como asistió o no asistió.</p>
+        <p><strong>Mensaje del día.</strong> El mensaje de confirmación de las 07:00 llegó al 90% de las evaluaciones de noviembre.</p>
+        <p><strong>WhatsApp.</strong> Falla menos del 1% de los mensajes de conversación y recordatorios.</p>
+        <p><strong>El equipo agenda más cerca.</strong> Las evaluaciones que agenda el equipo quedan a 1.2 días y asiste el 62%. Las del asistente digital, a 2.7 días y 54%.</p>
+        <p><strong>Página web y WhatsApp directo convierten.</strong> 3 de cada 10 personas que llegan por la página o escriben por su cuenta agendan una evaluación.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <span class="mono">02 · Lo que muestran los números</span>
+    <h2>A más días de espera, menos pacientes llegan</h2>
+    <div class="box">
+      <span class="mono">Asistencia según los días entre agendar y la evaluación</span>
+      <div class="bars">
+        <div class="bar"><span>Mismo día</span><span class="t"><span class="f" style="width:89%"></span></span><b>89% <small>(55)</small></b></div>
+        <div class="bar"><span>1 a 2 días</span><span class="t"><span class="f" style="width:65%"></span></span><b>65% <small>(93)</small></b></div>
+        <div class="bar"><span>3 a 4 días</span><span class="t"><span class="f" style="width:45%"></span></span><b>45% <small>(49)</small></b></div>
+        <div class="bar"><span>5 a 7 días</span><span class="t"><span class="f" style="width:26%"></span></span><b>26% <small>(34)</small></b></div>
+        <div class="bar"><span>8 a 14 días</span><span class="t"><span class="f" style="width:38%"></span></span><b>38% <small>(24)</small></b></div>
+        <div class="bar"><span>15 días o más</span><span class="t"><span class="f" style="width:50%"></span></span><b>50% <small>(10)</small></b></div>
+      </div>
+      <p class="foot-note">Base: 265 citas de evaluación (calendarios de consultas) del 1 de octubre al 26 de noviembre de 2026. Entre paréntesis, el número de citas. Los grupos de 8 días o más son chicos: son sobre todo citas de seguimiento que el equipo agenda con tiempo.</p>
+    </div>
+
+    <h3>Mes a mes</h3>
+    <div class="tbl"><table>
+      <thead><tr><th>Mes</th><th class="n">Citas</th><th class="n">Asistió</th><th class="n">No llegó</th><th class="n">Canceló</th><th class="n">Espera típica</th></tr></thead>
+      <tbody>
+        <tr><td>Octubre</td><td class="n">151</td><td class="n">64%</td><td class="n">30%</td><td class="n">5%</td><td class="n">2.1 días</td></tr>
+        <tr><td><b>Noviembre (1–26)</b></td><td class="n">114</td><td class="n bad">50%</td><td class="n bad">39%</td><td class="n">10%</td><td class="n">1.5 días</td></tr>
+      </tbody>
+    </table></div>
+    <p class="foot-note">Queda un 1% de citas sin marcar. En Asunción casi no se cancela: el paciente que no puede venir, en general, simplemente no llega.</p>
+
+    <h3>Otros datos que influyen</h3>
+    <div class="tbl"><table>
+      <thead><tr><th>Factor</th><th>Lo que vimos</th></tr></thead>
+      <tbody>
+        <tr><td>Hora de la cita</td><td>De 10 a 13 h asiste el 63–68%. A las 8 y 9 h, el 44%, con más cancelaciones. De tarde, entre 52% y 58%.</td></tr>
+        <tr><td>Día</td><td>El sábado es el día con más evaluaciones (56) y la peor asistencia: 46%, con 45% de faltas. De lunes a jueves asiste entre 56% y 65%.</td></tr>
+        <tr><td>Quién agenda</td><td>Equipo: 1.2 días de espera y 62% de asistencia. Asistente digital: 2.7 días y 54%.</td></tr>
+        <tr><td>Profesional</td><td>Consultas con Alan: 249 citas y 57% de asistencia. Consultas con Belén: 16 citas y 75%.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <span class="mono">03 · Citas de noviembre por día</span>
+    <h2>422 citas activas en noviembre, 120 de evaluación</h2>
+    <div class="box">
+      <div class="legend"><span><i style="background:var(--nuevo)"></i>Evaluaciones (consultas)</span><span><i style="background:var(--exist)"></i>Pacientes en tratamiento (mesoterapia, PRP, controles, cirugías)</span></div>
+      <div class="chart"><svg viewBox="0 0 860 300" width="100%" role="img" aria-label="Citas activas por día en noviembre: evaluaciones y pacientes en tratamiento"><line x1="34" x2="852" y1="244.0" y2="244.0" stroke="var(--line)" stroke-width="1"/><text x="28" y="248" text-anchor="end" font-size="11" fill="var(--muted)">0</text><line x1="34" x2="852" y1="200.0" y2="200.0" stroke="var(--line)" stroke-width="1"/><text x="28" y="204" text-anchor="end" font-size="11" fill="var(--muted)">6</text><line x1="34" x2="852" y1="156.0" y2="156.0" stroke="var(--line)" stroke-width="1"/><text x="28" y="160" text-anchor="end" font-size="11" fill="var(--muted)">12</text><line x1="34" x2="852" y1="112.0" y2="112.0" stroke="var(--line)" stroke-width="1"/><text x="28" y="116" text-anchor="end" font-size="11" fill="var(--muted)">18</text><line x1="34" x2="852" y1="68.0" y2="68.0" stroke="var(--line)" stroke-width="1"/><text x="28" y="72" text-anchor="end" font-size="11" fill="var(--muted)">24</text><line x1="34" x2="852" y1="24.0" y2="24.0" stroke="var(--line)" stroke-width="1"/><text x="28" y="28" text-anchor="end" font-size="11" fill="var(--muted)">30</text><text x="47.6" y="258" text-anchor="middle" font-size="9.5" fill="var(--muted)">1</text><text x="47.6" y="271" text-anchor="middle" font-size="8.5" fill="var(--muted)">Do</text><text x="47.6" y="285" text-anchor="middle" font-size="9" fill="var(--muted)">nov</text><rect x="65.1" y="97.3" width="19.6" height="146.7" rx="2" fill="var(--exist)"/><rect x="65.1" y="53.3" width="19.6" height="44.0" rx="2" fill="var(--nuevo)"/><text x="74.9" y="48.3" text-anchor="middle" font-size="10" fill="var(--ink)">26</text><text x="74.9" y="258" text-anchor="middle" font-size="9.5" fill="var(--ink)">2</text><text x="74.9" y="271" text-anchor="middle" font-size="8.5" fill="var(--muted)">Lu</text><rect x="92.4" y="214.7" width="19.6" height="29.3" rx="2" fill="var(--exist)"/><rect x="92.4" y="185.3" width="19.6" height="29.3" rx="2" fill="var(--nuevo)"/><text x="102.2" y="180.3" text-anchor="middle" font-size="10" fill="var(--ink)">8</text><text x="102.2" y="258" text-anchor="middle" font-size="9.5" fill="var(--ink)">3</text><text x="102.2" y="271" text-anchor="middle" font-size="8.5" fill="var(--muted)">Ma</text><rect x="119.6" y="156.0" width="19.6" height="88.0" rx="2" fill="var(--exist)"/><rect x="119.6" y="112.0" width="19.6" height="44.0" rx="2" fill="var(--nuevo)"/><text x="129.4" y="107.0" text-anchor="middle" font-size="10" fill="var(--ink)">18</text><text x="129.4" y="258" text-anchor="middle" font-size="9.5" fill="var(--ink)">4</text><text x="129.4" y="271" text-anchor="middle" font-size="8.5" fill="var(--muted)">Mi</text><rect x="146.9" y="170.7" width="19.6" height="73.3" rx="2" fill="var(--exist)"/><rect x="146.9" y="126.7" width="19.6" height="44.0" rx="2" fill="var(--nuevo)"/><text x="156.7" y="121.7" text-anchor="middle" font-size="10" fill="var(--ink)">16</text><text x="156.7" y="258" text-anchor="middle" font-size="9.5" fill="var(--ink)">5</text><text x="156.7" y="271" text-anchor="middle" font-size="8.5" fill="var(--muted)">Ju</text><rect x="174.2" y="126.7" width="19.6" height="117.3" rx="2" fill="var(--exist)"/><rect x="174.2" y="82.7" width="19.6" height="44.0" rx="2" fill="var(--nuevo)"/><text x="184.0" y="77.7" text-anchor="middle" font-size="10" fill="var(--ink)">22</text><text x="184.0" y="258" text-anchor="middle" font-size="9.5" fill="var(--ink)">6</text><text x="184.0" y="271" text-anchor="middle" font-size="8.5" fill="var(--muted)">Vi</text><rect x="201.4" y="90.0" width="19.6" height="154.0" rx="2" fill="var(--exist)"/><rect x="201.4" y="53.3" width="19.6" height="36.7" rx="2" fill="var(--nuevo)"/><text x="211.2" y="48.3" text-anchor="middle" font-size="10" fill="var(--ink)">26</text><text x="211.2" y="258" text-anchor="middle" font-size="9.5" fill="var(--ink)">7</text><text x="211.2" y="271" text-anchor="middle" font-size="8.5" fill="var(--muted)">Sá</text><text x="238.5" y="258" text-anchor="middle" font-size="9.5" fill="var(--muted)">8</text><text x="238.5" y="271" text-anchor="middle" font-size="8.5" fill="var(--muted)">Do</text><rect x="256.0" y="119.3" width="19.6" height="124.7" rx="2" fill="var(--exist)"/><rect x="256.0" y="82.7" width="19.6" height="36.7" rx="2" fill="var(--nuevo)"/><text x="265.8" y="77.7" text-anchor="middle" font-size="10" fill="var(--ink)">22</text><text x="265.8" y="258" text-anchor="middle" font-size="9.5" fill="var(--ink)">9</text><text x="265.8" y="271" text-anchor="middle" font-size="8.5" fill="var(--muted)">Lu</text><rect x="283.2" y="163.3" width="19.6" height="80.7" rx="2" fill="var(--exist)"/><rect x="283.2" y="148.7" width="19.6" height="14.7" rx="2" fill="var(--nuevo)"/><text x="293.0" y="143.7" text-anchor="middle" font-size="10" fill="var(--ink)">13</text><text x="293.0" y="258" text-anchor="middle" font-size="9.5" fill="var(--ink)">10</text><text x="293.0" y="271" text-anchor="middle" font-size="8.5" fill="var(--muted)">Ma</text><rect x="310.5" y="192.7" width="19.6" height="51.3" rx="2" fill="var(--exist)"/><rect x="310.5" y="163.3" width="19.6" height="29.3" rx="2" fill="var(--nuevo)"/><text x="320.3" y="158.3" text-anchor="middle" font-size="10" fill="var(--ink)">11</text><text x="320.3" y="258" text-anchor="middle" font-size="9.5" fill="var(--ink)">11</text><text x="320.3" y="271" text-anchor="middle" font-size="8.5" fill="var(--muted)">Mi</text><rect x="337.8" y="200.0" width="19.6" height="44.0" rx="2" fill="var(--exist)"/><rect x="337.8" y="185.3" width="19.6" height="14.7" rx="2" fill="var(--nuevo)"/><text x="347.6" y="180.3" text-anchor="middle" font-size="10" fill="var(--ink)">8</text><text x="347.6" y="258" text-anchor="middle" font-size="9.5" fill="var(--ink)">12</text><text x="347.6" y="271" text-anchor="middle" font-size="8.5" fill="var(--muted)">Ju</text><rect x="365.0" y="156.0" width="19.6" height="88.0" rx="2" fill="var(--exist)"/><rect x="365.0" y="126.7" width="19.6" height="29.3" rx="2" fill="var(--nuevo)"/><text x="374.8" y="121.7" text-anchor="middle" font-size="10" fill="var(--ink)">16</text><text x="374.8" y="258" text-anchor="middle" font-size="9.5" fill="var(--ink)">13</text><text x="374.8" y="271" text-anchor="middle" font-size="8.5" fill="var(--muted)">Vi</text><rect x="392.3" y="163.3" width="19.6" height="80.7" rx="2" fill="var(--exist)"/><text x="402.1" y="158.3" text-anchor="middle" font-size="10" fill="var(--ink)">11</text><text x="402.1" y="258" text-anchor="middle" font-size="9.5" fill="var(--ink)">14</text><text x="402.1" y="271" text-anchor="middle" font-size="8.5" fill="var(--muted)">Sá</text><text x="429.4" y="258" text-anchor="middle" font-size="9.5" fill="var(--muted)">15</text><text x="429.4" y="271" text-anchor="middle" font-size="8.5" fill="var(--muted)">Do</text><rect x="446.8" y="185.3" width="19.6" height="58.7" rx="2" fill="var(--exist)"/><rect x="446.8" y="170.7" width="19.6" height="14.7" rx="2" fill="var(--nuevo)"/><text x="456.6" y="165.7" text-anchor="middle" font-size="10" fill="var(--ink)">10</text><text x="456.6" y="258" text-anchor="middle" font-size="9.5" fill="var(--ink)">16</text><text x="456.6" y="271" text-anchor="middle" font-size="8.5" fill="var(--muted)">Lu</text><rect x="474.1" y="170.7" width="19.6" height="73.3" rx="2" fill="var(--exist)"/><rect x="474.1" y="141.3" width="19.6" height="29.3" rx="2" fill="var(--nuevo)"/><text x="483.9" y="136.3" text-anchor="middle" font-size="10" fill="var(--ink)">14</text><text x="483.9" y="258" text-anchor="middle" font-size="9.5" fill="var(--ink)">17</text><text x="483.9" y="271" text-anchor="middle" font-size="8.5" fill="var(--muted)">Ma</text><rect x="501.4" y="192.7" width="19.6" height="51.3" rx="2" fill="var(--exist)"/><rect x="501.4" y="163.3" width="19.6" height="29.3" rx="2" fill="var(--nuevo)"/><text x="511.2" y="158.3" text-anchor="middle" font-size="10" fill="var(--ink)">11</text><text x="511.2" y="258" text-anchor="middle" font-size="9.5" fill="var(--ink)">18</text><text x="511.2" y="271" text-anchor="middle" font-size="8.5" fill="var(--muted)">Mi</text><rect x="528.6" y="178.0" width="19.6" height="66.0" rx="2" fill="var(--exist)"/><rect x="528.6" y="134.0" width="19.6" height="44.0" rx="2" fill="var(--nuevo)"/><text x="538.4" y="129.0" text-anchor="middle" font-size="10" fill="var(--ink)">15</text><text x="538.4" y="258" text-anchor="middle" font-size="9.5" fill="var(--ink)">19</text><text x="538.4" y="271" text-anchor="middle" font-size="8.5" fill="var(--muted)">Ju</text><rect x="555.9" y="163.3" width="19.6" height="80.7" rx="2" fill="var(--exist)"/><rect x="555.9" y="119.3" width="19.6" height="44.0" rx="2" fill="var(--nuevo)"/><text x="565.7" y="114.3" text-anchor="middle" font-size="10" fill="var(--ink)">17</text><text x="565.7" y="258" text-anchor="middle" font-size="9.5" fill="var(--ink)">20</text><text x="565.7" y="271" text-anchor="middle" font-size="8.5" fill="var(--muted)">Vi</text><rect x="583.2" y="126.7" width="19.6" height="117.3" rx="2" fill="var(--exist)"/><rect x="583.2" y="75.3" width="19.6" height="51.3" rx="2" fill="var(--nuevo)"/><text x="593.0" y="70.3" text-anchor="middle" font-size="10" fill="var(--ink)">23</text><text x="593.0" y="258" text-anchor="middle" font-size="9.5" fill="var(--ink)">21</text><text x="593.0" y="271" text-anchor="middle" font-size="8.5" fill="var(--muted)">Sá</text><text x="620.2" y="258" text-anchor="middle" font-size="9.5" fill="var(--muted)">22</text><text x="620.2" y="271" text-anchor="middle" font-size="8.5" fill="var(--muted)">Do</text><rect x="637.7" y="75.3" width="19.6" height="168.7" rx="2" fill="var(--exist)"/><rect x="637.7" y="24.0" width="19.6" height="51.3" rx="2" fill="var(--nuevo)"/><text x="647.5" y="19.0" text-anchor="middle" font-size="10" fill="var(--ink)">30</text><text x="647.5" y="258" text-anchor="middle" font-size="9.5" fill="var(--ink)">23</text><text x="647.5" y="271" text-anchor="middle" font-size="8.5" fill="var(--muted)">Lu</text><rect x="665.0" y="214.7" width="19.6" height="29.3" rx="2" fill="var(--exist)"/><rect x="665.0" y="192.7" width="19.6" height="22.0" rx="2" fill="var(--nuevo)"/><text x="674.8" y="187.7" text-anchor="middle" font-size="10" fill="var(--ink)">7</text><text x="674.8" y="258" text-anchor="middle" font-size="9.5" fill="var(--ink)">24</text><text x="674.8" y="271" text-anchor="middle" font-size="8.5" fill="var(--muted)">Ma</text><rect x="692.2" y="148.7" width="19.6" height="95.3" rx="2" fill="var(--exist)"/><rect x="692.2" y="112.0" width="19.6" height="36.7" rx="2" fill="var(--nuevo)"/><text x="702.0" y="107.0" text-anchor="middle" font-size="10" fill="var(--ink)">18</text><text x="702.0" y="258" text-anchor="middle" font-size="9.5" fill="var(--ink)">25</text><text x="702.0" y="271" text-anchor="middle" font-size="8.5" fill="var(--muted)">Mi</text><rect x="719.5" y="163.3" width="19.6" height="80.7" rx="2" fill="var(--exist)"/><rect x="719.5" y="119.3" width="19.6" height="44.0" rx="2" fill="var(--nuevo)"/><text x="729.3" y="114.3" text-anchor="middle" font-size="10" fill="var(--ink)">17</text><text x="729.3" y="258" text-anchor="middle" font-size="9.5" fill="var(--ink)">26</text><text x="729.3" y="271" text-anchor="middle" font-size="8.5" fill="var(--muted)">Ju</text><rect x="746.8" y="82.7" width="19.6" height="161.3" rx="2" fill="var(--exist)"/><rect x="746.8" y="31.3" width="19.6" height="51.3" rx="2" fill="var(--nuevo)"/><text x="756.6" y="26.3" text-anchor="middle" font-size="10" fill="var(--ink)">29</text><text x="756.6" y="258" text-anchor="middle" font-size="9.5" fill="var(--ink)">27</text><text x="756.6" y="271" text-anchor="middle" font-size="8.5" fill="var(--muted)">Vi</text><rect x="774.0" y="163.3" width="19.6" height="80.7" rx="2" fill="var(--exist)"/><rect x="774.0" y="97.3" width="19.6" height="66.0" rx="2" fill="var(--nuevo)"/><text x="783.8" y="92.3" text-anchor="middle" font-size="10" fill="var(--ink)">20</text><text x="783.8" y="258" text-anchor="middle" font-size="9.5" fill="var(--ink)">28</text><text x="783.8" y="271" text-anchor="middle" font-size="8.5" fill="var(--muted)">Sá</text><text x="811.1" y="258" text-anchor="middle" font-size="9.5" fill="var(--muted)">29</text><text x="811.1" y="271" text-anchor="middle" font-size="8.5" fill="var(--muted)">Do</text><rect x="828.6" y="170.7" width="19.6" height="73.3" rx="2" fill="var(--exist)"/><rect x="828.6" y="141.3" width="19.6" height="29.3" rx="2" fill="var(--nuevo)"/><text x="838.4" y="136.3" text-anchor="middle" font-size="10" fill="var(--ink)">14</text><text x="838.4" y="258" text-anchor="middle" font-size="9.5" fill="var(--ink)">30</text><text x="838.4" y="271" text-anchor="middle" font-size="8.5" fill="var(--muted)">Lu</text></svg></div>
+      <p class="foot-note">Citas del 1 al 30 de noviembre según el calendario al 27 de noviembre, sin canceladas. El 28 y el 30 son citas ya agendadas que todavía no ocurren. Los domingos no hay atención.</p>
+    </div>
+    <div class="stats" style="margin-top:16px">
+      <div class="stat"><b>236</b><span>citas del mes ya marcadas como "asistió"</span></div>
+      <div class="stat"><b>307</b><span>citas agendadas por el equipo; 61 por el asistente digital y 54 por integraciones</span></div>
+      <div class="stat"><b>86</b><span>citas canceladas en el mes, que no aparecen en la gráfica</span></div>
+    </div>
+  </section>
+
+  <section>
+    <span class="mono">04 · Agenda del 15 de noviembre al 15 de diciembre</span>
+    <h2>Desde el 29 de noviembre las evaluaciones caen de 37 a 9 por semana</h2>
+    <div class="box">
+      <div class="legend"><span><i style="background:var(--nuevo)"></i>Evaluaciones (consultas)</span><span><i style="background:var(--exist)"></i>Pacientes en tratamiento</span></div>
+      <div class="chart"><svg viewBox="0 0 860 300" width="100%" role="img" aria-label="Citas activas por día del 15 de noviembre al 15 de diciembre"><line x1="34" x2="852" y1="244.0" y2="244.0" stroke="var(--line)" stroke-width="1"/><text x="28" y="248" text-anchor="end" font-size="11" fill="var(--muted)">0</text><line x1="34" x2="852" y1="200.0" y2="200.0" stroke="var(--line)" stroke-width="1"/><text x="28" y="204" text-anchor="end" font-size="11" fill="var(--muted)">6</text><line x1="34" x2="852" y1="156.0" y2="156.0" stroke="var(--line)" stroke-width="1"/><text x="28" y="160" text-anchor="end" font-size="11" fill="var(--muted)">12</text><line x1="34" x2="852" y1="112.0" y2="112.0" stroke="var(--line)" stroke-width="1"/><text x="28" y="116" text-anchor="end" font-size="11" fill="var(--muted)">18</text><line x1="34" x2="852" y1="68.0" y2="68.0" stroke="var(--line)" stroke-width="1"/><text x="28" y="72" text-anchor="end" font-size="11" fill="var(--muted)">24</text><line x1="34" x2="852" y1="24.0" y2="24.0" stroke="var(--line)" stroke-width="1"/><text x="28" y="28" text-anchor="end" font-size="11" fill="var(--muted)">30</text><rect x="350.6" y="18" width="501.4" height="226" fill="var(--track)" opacity=".45"/><text x="356.6" y="32" font-size="11" fill="var(--muted)">Desde hoy: citas ya agendadas</text><text x="47.2" y="258" text-anchor="middle" font-size="9.5" fill="var(--muted)">15</text><text x="47.2" y="271" text-anchor="middle" font-size="8.5" fill="var(--muted)">Do</text><text x="47.2" y="285" text-anchor="middle" font-size="9" fill="var(--muted)">nov</text><rect x="64.1" y="185.3" width="19.0" height="58.7" rx="2" fill="var(--exist)"/><rect x="64.1" y="170.7" width="19.0" height="14.7" rx="2" fill="var(--nuevo)"/><text x="73.6" y="165.7" text-anchor="middle" font-size="10" fill="var(--ink)">10</text><text x="73.6" y="258" text-anchor="middle" font-size="9.5" fill="var(--ink)">16</text><text x="73.6" y="271" text-anchor="middle" font-size="8.5" fill="var(--muted)">Lu</text><rect x="90.5" y="170.7" width="19.0" height="73.3" rx="2" fill="var(--exist)"/><rect x="90.5" y="141.3" width="19.0" height="29.3" rx="2" fill="var(--nuevo)"/><text x="100.0" y="136.3" text-anchor="middle" font-size="10" fill="var(--ink)">14</text><text x="100.0" y="258" text-anchor="middle" font-size="9.5" fill="var(--ink)">17</text><text x="100.0" y="271" text-anchor="middle" font-size="8.5" fill="var(--muted)">Ma</text><rect x="116.9" y="192.7" width="19.0" height="51.3" rx="2" fill="var(--exist)"/><rect x="116.9" y="163.3" width="19.0" height="29.3" rx="2" fill="var(--nuevo)"/><text x="126.4" y="158.3" text-anchor="middle" font-size="10" fill="var(--ink)">11</text><text x="126.4" y="258" text-anchor="middle" font-size="9.5" fill="var(--ink)">18</text><text x="126.4" y="271" text-anchor="middle" font-size="8.5" fill="var(--muted)">Mi</text><rect x="143.2" y="178.0" width="19.0" height="66.0" rx="2" fill="var(--exist)"/><rect x="143.2" y="134.0" width="19.0" height="44.0" rx="2" fill="var(--nuevo)"/><text x="152.7" y="129.0" text-anchor="middle" font-size="10" fill="var(--ink)">15</text><text x="152.7" y="258" text-anchor="middle" font-size="9.5" fill="var(--ink)">19</text><text x="152.7" y="271" text-anchor="middle" font-size="8.5" fill="var(--muted)">Ju</text><rect x="169.6" y="163.3" width="19.0" height="80.7" rx="2" fill="var(--exist)"/><rect x="169.6" y="119.3" width="19.0" height="44.0" rx="2" fill="var(--nuevo)"/><text x="179.1" y="114.3" text-anchor="middle" font-size="10" fill="var(--ink)">17</text><text x="179.1" y="258" text-anchor="middle" font-size="9.5" fill="var(--ink)">20</text><text x="179.1" y="271" text-anchor="middle" font-size="8.5" fill="var(--muted)">Vi</text><rect x="196.0" y="126.7" width="19.0" height="117.3" rx="2" fill="var(--exist)"/><rect x="196.0" y="75.3" width="19.0" height="51.3" rx="2" fill="var(--nuevo)"/><text x="205.5" y="70.3" text-anchor="middle" font-size="10" fill="var(--ink)">23</text><text x="205.5" y="258" text-anchor="middle" font-size="9.5" fill="var(--ink)">21</text><text x="205.5" y="271" text-anchor="middle" font-size="8.5" fill="var(--muted)">Sá</text><text x="231.9" y="258" text-anchor="middle" font-size="9.5" fill="var(--muted)">22</text><text x="231.9" y="271" text-anchor="middle" font-size="8.5" fill="var(--muted)">Do</text><rect x="248.8" y="75.3" width="19.0" height="168.7" rx="2" fill="var(--exist)"/><rect x="248.8" y="24.0" width="19.0" height="51.3" rx="2" fill="var(--nuevo)"/><text x="258.3" y="19.0" text-anchor="middle" font-size="10" fill="var(--ink)">30</text><text x="258.3" y="258" text-anchor="middle" font-size="9.5" fill="var(--ink)">23</text><text x="258.3" y="271" text-anchor="middle" font-size="8.5" fill="var(--muted)">Lu</text><rect x="275.2" y="214.7" width="19.0" height="29.3" rx="2" fill="var(--exist)"/><rect x="275.2" y="192.7" width="19.0" height="22.0" rx="2" fill="var(--nuevo)"/><text x="284.7" y="187.7" text-anchor="middle" font-size="10" fill="var(--ink)">7</text><text x="284.7" y="258" text-anchor="middle" font-size="9.5" fill="var(--ink)">24</text><text x="284.7" y="271" text-anchor="middle" font-size="8.5" fill="var(--muted)">Ma</text><rect x="301.6" y="148.7" width="19.0" height="95.3" rx="2" fill="var(--exist)"/><rect x="301.6" y="112.0" width="19.0" height="36.7" rx="2" fill="var(--nuevo)"/><text x="311.1" y="107.0" text-anchor="middle" font-size="10" fill="var(--ink)">18</text><text x="311.1" y="258" text-anchor="middle" font-size="9.5" fill="var(--ink)">25</text><text x="311.1" y="271" text-anchor="middle" font-size="8.5" fill="var(--muted)">Mi</text><rect x="328.0" y="163.3" width="19.0" height="80.7" rx="2" fill="var(--exist)"/><rect x="328.0" y="119.3" width="19.0" height="44.0" rx="2" fill="var(--nuevo)"/><text x="337.5" y="114.3" text-anchor="middle" font-size="10" fill="var(--ink)">17</text><text x="337.5" y="258" text-anchor="middle" font-size="9.5" fill="var(--ink)">26</text><text x="337.5" y="271" text-anchor="middle" font-size="8.5" fill="var(--muted)">Ju</text><rect x="354.3" y="82.7" width="19.0" height="161.3" rx="2" fill="var(--exist)"/><rect x="354.3" y="31.3" width="19.0" height="51.3" rx="2" fill="var(--nuevo)"/><text x="363.8" y="26.3" text-anchor="middle" font-size="10" fill="var(--ink)">29</text><text x="363.8" y="258" text-anchor="middle" font-size="9.5" fill="var(--ink)">27</text><text x="363.8" y="271" text-anchor="middle" font-size="8.5" fill="var(--muted)">Vi</text><rect x="380.7" y="163.3" width="19.0" height="80.7" rx="2" fill="var(--exist)"/><rect x="380.7" y="97.3" width="19.0" height="66.0" rx="2" fill="var(--nuevo)"/><text x="390.2" y="92.3" text-anchor="middle" font-size="10" fill="var(--ink)">20</text><text x="390.2" y="258" text-anchor="middle" font-size="9.5" fill="var(--ink)">28</text><text x="390.2" y="271" text-anchor="middle" font-size="8.5" fill="var(--muted)">Sá</text><text x="416.6" y="258" text-anchor="middle" font-size="9.5" fill="var(--muted)">29</text><text x="416.6" y="271" text-anchor="middle" font-size="8.5" fill="var(--muted)">Do</text><rect x="433.5" y="170.7" width="19.0" height="73.3" rx="2" fill="var(--exist)"/><rect x="433.5" y="141.3" width="19.0" height="29.3" rx="2" fill="var(--nuevo)"/><text x="443.0" y="136.3" text-anchor="middle" font-size="10" fill="var(--ink)">14</text><text x="443.0" y="258" text-anchor="middle" font-size="9.5" fill="var(--ink)">30</text><text x="443.0" y="271" text-anchor="middle" font-size="8.5" fill="var(--muted)">Lu</text><rect x="459.9" y="148.7" width="19.0" height="95.3" rx="2" fill="var(--exist)"/><rect x="459.9" y="141.3" width="19.0" height="7.3" rx="2" fill="var(--nuevo)"/><text x="469.4" y="136.3" text-anchor="middle" font-size="10" fill="var(--ink)">14</text><text x="469.4" y="258" text-anchor="middle" font-size="9.5" fill="var(--ink)">1</text><text x="469.4" y="271" text-anchor="middle" font-size="8.5" fill="var(--muted)">Ma</text><text x="469.4" y="285" text-anchor="middle" font-size="9" fill="var(--muted)">dic</text><rect x="486.3" y="192.7" width="19.0" height="51.3" rx="2" fill="var(--exist)"/><rect x="486.3" y="178.0" width="19.0" height="14.7" rx="2" fill="var(--nuevo)"/><text x="495.8" y="173.0" text-anchor="middle" font-size="10" fill="var(--ink)">9</text><text x="495.8" y="258" text-anchor="middle" font-size="9.5" fill="var(--ink)">2</text><text x="495.8" y="271" text-anchor="middle" font-size="8.5" fill="var(--muted)">Mi</text><rect x="512.7" y="200.0" width="19.0" height="44.0" rx="2" fill="var(--exist)"/><text x="522.2" y="195.0" text-anchor="middle" font-size="10" fill="var(--ink)">6</text><text x="522.2" y="258" text-anchor="middle" font-size="9.5" fill="var(--ink)">3</text><text x="522.2" y="271" text-anchor="middle" font-size="8.5" fill="var(--muted)">Ju</text><rect x="539.0" y="82.7" width="19.0" height="161.3" rx="2" fill="var(--exist)"/><text x="548.5" y="77.7" text-anchor="middle" font-size="10" fill="var(--ink)">22</text><text x="548.5" y="258" text-anchor="middle" font-size="9.5" fill="var(--ink)">4</text><text x="548.5" y="271" text-anchor="middle" font-size="8.5" fill="var(--muted)">Vi</text><rect x="565.4" y="134.0" width="19.0" height="110.0" rx="2" fill="var(--exist)"/><rect x="565.4" y="119.3" width="19.0" height="14.7" rx="2" fill="var(--nuevo)"/><text x="574.9" y="114.3" text-anchor="middle" font-size="10" fill="var(--ink)">17</text><text x="574.9" y="258" text-anchor="middle" font-size="9.5" fill="var(--ink)">5</text><text x="574.9" y="271" text-anchor="middle" font-size="8.5" fill="var(--muted)">Sá</text><text x="601.3" y="258" text-anchor="middle" font-size="9.5" fill="var(--muted)">6</text><text x="601.3" y="271" text-anchor="middle" font-size="8.5" fill="var(--muted)">Do</text><rect x="618.2" y="207.3" width="19.0" height="36.7" rx="2" fill="var(--exist)"/><rect x="618.2" y="178.0" width="19.0" height="29.3" rx="2" fill="var(--nuevo)"/><text x="627.7" y="173.0" text-anchor="middle" font-size="10" fill="var(--ink)">9</text><text x="627.7" y="258" text-anchor="middle" font-size="9.5" fill="var(--ink)">7</text><text x="627.7" y="271" text-anchor="middle" font-size="8.5" fill="var(--muted)">Lu</text><text x="654.1" y="258" text-anchor="middle" font-size="9.5" fill="var(--ink)">8</text><text x="654.1" y="271" text-anchor="middle" font-size="8.5" fill="var(--muted)">Ma</text><rect x="671.0" y="163.3" width="19.0" height="80.7" rx="2" fill="var(--exist)"/><rect x="671.0" y="156.0" width="19.0" height="7.3" rx="2" fill="var(--nuevo)"/><text x="680.5" y="151.0" text-anchor="middle" font-size="10" fill="var(--ink)">12</text><text x="680.5" y="258" text-anchor="middle" font-size="9.5" fill="var(--ink)">9</text><text x="680.5" y="271" text-anchor="middle" font-size="8.5" fill="var(--muted)">Mi</text><rect x="697.4" y="214.7" width="19.0" height="29.3" rx="2" fill="var(--exist)"/><rect x="697.4" y="207.3" width="19.0" height="7.3" rx="2" fill="var(--nuevo)"/><text x="706.9" y="202.3" text-anchor="middle" font-size="10" fill="var(--ink)">5</text><text x="706.9" y="258" text-anchor="middle" font-size="9.5" fill="var(--ink)">10</text><text x="706.9" y="271" text-anchor="middle" font-size="8.5" fill="var(--muted)">Ju</text><rect x="723.8" y="170.7" width="19.0" height="73.3" rx="2" fill="var(--exist)"/><text x="733.3" y="165.7" text-anchor="middle" font-size="10" fill="var(--ink)">10</text><text x="733.3" y="258" text-anchor="middle" font-size="9.5" fill="var(--ink)">11</text><text x="733.3" y="271" text-anchor="middle" font-size="8.5" fill="var(--muted)">Vi</text><rect x="750.1" y="185.3" width="19.0" height="58.7" rx="2" fill="var(--exist)"/><text x="759.6" y="180.3" text-anchor="middle" font-size="10" fill="var(--ink)">8</text><text x="759.6" y="258" text-anchor="middle" font-size="9.5" fill="var(--ink)">12</text><text x="759.6" y="271" text-anchor="middle" font-size="8.5" fill="var(--muted)">Sá</text><text x="786.0" y="258" text-anchor="middle" font-size="9.5" fill="var(--muted)">13</text><text x="786.0" y="271" text-anchor="middle" font-size="8.5" fill="var(--muted)">Do</text><rect x="802.9" y="170.7" width="19.0" height="73.3" rx="2" fill="var(--exist)"/><text x="812.4" y="165.7" text-anchor="middle" font-size="10" fill="var(--ink)">10</text><text x="812.4" y="258" text-anchor="middle" font-size="9.5" fill="var(--ink)">14</text><text x="812.4" y="271" text-anchor="middle" font-size="8.5" fill="var(--muted)">Lu</text><rect x="829.3" y="222.0" width="19.0" height="22.0" rx="2" fill="var(--exist)"/><text x="838.8" y="217.0" text-anchor="middle" font-size="10" fill="var(--ink)">3</text><text x="838.8" y="258" text-anchor="middle" font-size="9.5" fill="var(--ink)">15</text><text x="838.8" y="271" text-anchor="middle" font-size="8.5" fill="var(--muted)">Ma</text></svg></div>
+      <p class="foot-note">Citas activas por día, sin canceladas, según el calendario al 27 de noviembre. La zona sombreada son citas ya agendadas que todavía no ocurren.</p>
+    </div>
+    <h3>Por semana</h3>
+    <div class="tbl"><table>
+      <thead><tr><th>Semana</th><th class="n">Evaluaciones</th><th class="n">En tratamiento</th><th class="n">Total</th></tr></thead>
+      <tbody>
+        <tr><td>15 al 21 de noviembre</td><td class="n">29</td><td class="n">61</td><td class="n">90</td></tr>
+        <tr><td>22 al 28 de noviembre</td><td class="n">37</td><td class="n">84</td><td class="n">121</td></tr>
+        <tr><td>29 de noviembre al 5 de diciembre</td><td class="n bad">9</td><td class="n">73</td><td class="n">82</td></tr>
+        <tr><td>6 al 12 de diciembre</td><td class="n bad">6</td><td class="n">38</td><td class="n">44</td></tr>
+        <tr><td>13 al 15 de diciembre</td><td class="n bad">0</td><td class="n">13</td><td class="n">13</td></tr>
+      </tbody>
+    </table></div>
+    <div class="stats" style="margin-top:16px">
+      <div class="stat"><b>115 de 173</b><span>citas ya ocurridas desde el 15 de noviembre marcadas como "asistió"</span></div>
+      <div class="stat"><b>177</b><span>citas agendadas de aquí al 15 de diciembre: 149 de pacientes en tratamiento y 28 evaluaciones</span></div>
+      <div class="stat"><b>32</b><span>citas canceladas en el periodo, que no aparecen en la gráfica</span></div>
+    </div>
+    <div class="box" style="margin-top:16px">
+      <span class="mono">Lo que se ve</span>
+      <p><b>La agenda de tratamientos está bien cargada,</b> sobre todo por la mesoterapia mensual. <b>Pero las evaluaciones de diciembre casi no existen:</b> la última está agendada para el 10 de diciembre. Como la mayoría de los pacientes nuevos agenda con 1 o 2 días, es normal que diciembre se llene sobre la marcha, pero conviene empujarlo: volver a llamar a quienes no llegaron y abrir horarios de evaluación para hoy y mañana todos los días.</p>
+    </div>
+  </section>
+
+  <section>
+    <span class="mono">05 · De dónde salen las citas</span>
+    <h2>7 de cada 10 citas del mes son de pacientes en tratamiento</h2>
+    <p>Citas activas de noviembre según de dónde llegó el paciente. Las evaluaciones de personas nuevas se cuentan por el canal de su primer mensaje.</p>
+    <div class="tbl"><table>
+      <thead><tr><th>Origen</th><th class="n">Personas nuevas</th><th class="n">Citas activas</th><th class="n">Ya asistieron</th><th>Comentario</th></tr></thead>
+      <tbody>
+        <tr><td><b>Pacientes en tratamiento</b></td><td class="n">—</td><td class="n"><b>302</b></td><td class="n"><b>179</b></td><td>Mesoterapia, PRP, controles y cirugías. Son la base de la agenda.</td></tr>
+        <tr><td>Contactos anteriores a noviembre</td><td class="n">—</td><td class="n">40</td><td class="n">15</td><td>Evaluaciones de personas que ya habían escrito antes.</td></tr>
+        <tr><td>WhatsApp directo</td><td class="n">89</td><td class="n">22</td><td class="n">15</td><td>Escriben al número por su cuenta. El canal nuevo que mejor convierte.</td></tr>
+        <tr><td>Página web</td><td class="n">80</td><td class="n">20</td><td class="n">14</td><td>Llegan con el mensaje "vengo del sitio web". Casi igual de bueno.</td></tr>
+        <tr><td>Anuncio de Meta a WhatsApp</td><td class="n">301</td><td class="n">20</td><td class="n">8</td><td>Anuncios de Facebook e Instagram que abren WhatsApp.</td></tr>
+        <tr><td>Anuncio en estados de WhatsApp</td><td class="n">306</td><td class="n">10</td><td class="n">2</td><td>El canal con más personas y el que menos citas da.</td></tr>
+        <tr><td>Respuesta a la promoción masiva</td><td class="n">142</td><td class="n">8</td><td class="n">3</td><td>Respuestas al envío masivo de Hairy Friday. Muchas son contestadores automáticos de empresas.</td></tr>
+      </tbody>
+    </table></div>
+    <p class="foot-note">El canal se identifica por el primer mensaje de cada persona: los anuncios llegan con su encabezado y enlace, la página web con su mensaje prellenado.</p>
+  </section>
+
+  <section>
+    <span class="mono">06 · De lead a cita en noviembre</span>
+    <h2>De 794 personas nuevas, 86 agendaron y 40 ya llegaron a su evaluación</h2>
+    <p>Personas que escribieron por primera vez entre el 1 y el 26 de noviembre, sin contar las respuestas a la promoción masiva, y hasta dónde llegó cada una.</p>
+    <div class="box">
+      <span class="mono">Embudo (794 personas)</span>
+      <div class="bars">
+        <div class="bar"><span>Escribieron por primera vez</span><span class="t"><span class="f" style="width:100%"></span></span><b>794</b></div>
+        <div class="bar"><span>Recibieron respuesta</span><span class="t"><span class="f" style="width:98.7%"></span></span><b>784</b></div>
+        <div class="bar"><span>Contestaron la respuesta</span><span class="t"><span class="f" style="width:45%"></span></span><b>357</b></div>
+        <div class="bar"><span>Recibieron horarios</span><span class="t"><span class="f" style="width:26.3%"></span></span><b>209</b></div>
+        <div class="bar"><span>Agendaron</span><span class="t"><span class="f" style="width:10.8%"></span></span><b>86</b></div>
+        <div class="bar"><span>Ya asistieron</span><span class="t"><span class="f" style="width:5%"></span></span><b>40</b></div>
+      </div>
+      <p class="foot-note">Aparte, 142 personas respondieron a la promoción masiva y 9 agendaron. "Recibieron horarios" cuenta a quienes, después de contestar, recibieron horarios concretos o una propuesta de turno.</p>
+    </div>
+    <h3>Por canal</h3>
+    <div class="tbl"><table>
+      <thead><tr><th>Canal</th><th class="n">Personas</th><th class="n">Contestaron</th><th class="n">Agendaron</th><th class="n">Asistieron</th><th class="n">Próximas</th><th class="n">No llegaron</th><th class="n">Cancelaron</th></tr></thead>
+      <tbody>
+        <tr><td>Anuncio en estados de WhatsApp</td><td class="n">306</td><td class="n">120 (39%)</td><td class="n bad">13 (4%)</td><td class="n">2</td><td class="n">2</td><td class="n">5</td><td class="n">4</td></tr>
+        <tr><td>Anuncio de Meta a WhatsApp</td><td class="n">301</td><td class="n">129 (43%)</td><td class="n">23 (8%)</td><td class="n">8</td><td class="n">6</td><td class="n">7</td><td class="n">2</td></tr>
+        <tr><td>WhatsApp directo</td><td class="n">89</td><td class="n">51 (57%)</td><td class="n good">27 (30%)</td><td class="n">17</td><td class="n">4</td><td class="n">5</td><td class="n">1</td></tr>
+        <tr><td>Página web</td><td class="n">80</td><td class="n">50 (63%)</td><td class="n good">22 (28%)</td><td class="n">13</td><td class="n">5</td><td class="n">4</td><td class="n">1</td></tr>
+        <tr><td>Instagram y Facebook (mensaje directo)</td><td class="n">18</td><td class="n">7</td><td class="n">1</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">0</td></tr>
+        <tr><td><b>Total</b></td><td class="n"><b>794</b></td><td class="n">357 (45%)</td><td class="n"><b>86 (11%)</b></td><td class="n"><b>40</b></td><td class="n"><b>17</b></td><td class="n"><b>21</b></td><td class="n"><b>8</b></td></tr>
+      </tbody>
+    </table></div>
+    <p class="foot-note">"Próximas" son evaluaciones agendadas que todavía no ocurren. 6 de cada 10 primeras respuestas las escribe el equipo y el resto el asistente digital.</p>
+    <h3>Dónde se quedan las 708 personas que no agendaron</h3>
+    <div class="tbl"><table>
+      <thead><tr><th>Dónde se quedaron</th><th class="n">Personas</th><th class="n">%</th></tr></thead>
+      <tbody>
+        <tr><td><b>No contestaron la primera respuesta</b></td><td class="n"><b>424</b></td><td class="n"><b>60%</b></td></tr>
+        <tr><td>Recibieron horarios y no eligieron ninguno</td><td class="n">137</td><td class="n">19%</td></tr>
+        <tr><td>Preguntaron el precio y no siguieron</td><td class="n">94</td><td class="n">13%</td></tr>
+        <tr><td>Dejaron de responder a mitad de la conversación</td><td class="n">43</td><td class="n">6%</td></tr>
+        <tr><td>Nunca recibieron respuesta</td><td class="n">10</td><td class="n">1%</td></tr>
+      </tbody>
+    </table></div>
+    <div class="box" style="margin-top:20px">
+      <span class="mono">Conclusiones</span>
+      <div class="causes" style="margin-top:6px">
+        <div class="cause"><span class="mono">01</span><h4>La mayor pérdida está en el primer mensaje</h4><p>6 de cada 10 personas que no agendan nunca contestan la primera respuesta. Además, cada semana contesta menos gente: 53%, 48%, 40% y 38%, mientras entran más personas por los anuncios.</p></div>
+        <div class="cause"><span class="mono">02</span><h4>Los anuncios en estados traen volumen, pero no citas</h4><p>306 personas, 13 citas y 2 pacientes que ya asistieron. El anuncio de Meta a WhatsApp, con un volumen parecido, da casi el doble de citas. Conviene medir cada anuncio por citas y no por mensajes.</p></div>
+        <div class="cause"><span class="mono">03</span><h4>El precio frena, pero no es lo principal</h4><p>276 personas preguntaron el precio y 45 de ellas agendaron. Otras 94 se frenaron después de preguntar. Ayuda decir el valor junto con que se descuenta del tratamiento y con un horario concreto para hoy o mañana.</p></div>
+        <div class="cause"><span class="mono">04</span><h4>Quien llega con intención convierte 4 veces más</h4><p>WhatsApp directo y la página web agendan 28–30%. Los anuncios, entre 4% y 8%.</p></div>
+        <div class="cause"><span class="mono">05</span><h4>Agendar no es el final</h4><p>De las 86 evaluaciones agendadas, 21 no llegaron y 8 se cancelaron. Por eso, hasta hoy, 40 llegaron a su evaluación.</p></div>
+      </div>
+    </div>
+    <div class="box" style="margin-top:16px">
+      <span class="mono">Qué haría</span>
+      <ul class="checklist">
+        <li>Primera respuesta con 2 o 3 horarios concretos para hoy o mañana, en lugar de solo informar los días de atención</li>
+        <li>Seguimiento automático a la hora y a las 24 horas a quien no contesta la primera respuesta</li>
+        <li>Pasar presupuesto de los anuncios en estados a los anuncios que mejor agendan, medidos por citas</li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <span class="mono">07 · Ventas registradas</span>
+    <h2>56 ventas cerradas en noviembre, pero ninguna con monto</h2>
+    <div class="stats">
+      <div class="stat"><b>56</b><span>oportunidades marcadas como ganadas entre el 1 y el 26 de noviembre</span></div>
+      <div class="stat"><b>45</b><span>"tratamiento cerrado" en el embudo de leads</span></div>
+      <div class="stat"><b>0</b><span>ventas de noviembre con valor registrado</span></div>
+    </div>
+    <h3>Ventas marcadas por mes</h3>
+    <div class="tbl"><table>
+      <thead><tr><th>Mes</th><th class="n">Ventas marcadas</th></tr></thead>
+      <tbody>
+        <tr><td>Agosto</td><td class="n">148</td></tr>
+        <tr><td>Septiembre</td><td class="n">56</td></tr>
+        <tr><td>Octubre</td><td class="n">93</td></tr>
+        <tr><td>Noviembre (1–26)</td><td class="n">56</td></tr>
+      </tbody>
+    </table></div>
+    <div class="box" style="margin-top:20px">
+      <span class="mono">Lo que se ve</span>
+      <p>El equipo sí marca las ventas: en noviembre 45 en el embudo de leads, 7 pacientes señados y 2 cirugías agendadas. Pero de las más de 4.000 oportunidades del sistema, solo 2 tienen un monto cargado. Sin el monto no se puede saber cuánto vende cada canal ni cuánto rinde cada anuncio. En el embudo además quedan 123 pacientes con evaluación realizada que todavía no compran y 152 marcados como "no asistió".</p>
+    </div>
+    <p class="foot-note">Fuente: oportunidades de SmartInvers CRM al 27 de noviembre. Se cuentan las oportunidades cuyo estado cambió a ganado en cada mes.</p>
+  </section>
+
+  <section>
+    <span class="mono">08 · Recordatorios</span>
+    <h2>9 de cada 10 evaluaciones reciben su recordatorio</h2>
+    <div class="two">
+      <div class="box"><span class="mono">Qué recibe el paciente</span>
+        <div class="step"><span class="mono">Al agendar</span><p><b>Confirmación inmediata</b> con la fecha y la hora de su cita.</p></div>
+        <div class="step"><span class="mono">48 h antes</span><p><b>Recordatorio de la cita</b> con botones para confirmar o pedir otro horario.</p></div>
+        <div class="step"><span class="mono">07:00</span><p><b>Mensaje del día</b> confirmando la hora de la cita.</p></div>
+      </div>
+      <div class="box"><span class="mono">Mejoras en marcha</span>
+        <p><b>Revisión diaria del aviso de 48 horas.</b> Desde el 24 de noviembre se controla cada día que todas las citas reciban su aviso, y quien agenda tarde lo recibe igual con un envío de respaldo.</p>
+        <p><b>Mensaje del día solo para citas confirmadas.</b> Estamos ajustando el envío de las 07:00 para que salga únicamente a las citas activas de ese día.</p>
+      </div>
+    </div>
+    <h3>Para las evaluaciones</h3>
+    <div class="tbl"><table>
+      <thead><tr><th></th><th class="n">Octubre</th><th class="n">Noviembre</th></tr></thead>
+      <tbody>
+        <tr><td>Evaluaciones con algún recordatorio</td><td class="n">91%</td><td class="n">92%</td></tr>
+        <tr><td>Aviso de 48 h, en citas agendadas con más de 2 días</td><td class="n">86%</td><td class="n">82%</td></tr>
+        <tr><td>Citas marcadas después de la cita (asistió o no asistió)</td><td class="n good">99%</td><td class="n good">99%</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <span class="mono">09 · Por qué no llegan o cancelan</span>
+    <h2>Lo que dicen los pacientes</h2>
+    <p>Leímos los mensajes de los pacientes que no llegaron o cancelaron su evaluación desde octubre (109 citas), desde que agendaron hasta 4 días después de la cita.</p>
+    <div class="tbl"><table>
+      <thead><tr><th>Motivo</th><th class="n">Casos</th><th>Cómo lo dicen</th></tr></thead>
+      <tbody>
+        <tr><td><b>Pidieron reagendar o cancelar sin dar motivo</b></td><td class="n"><b>28</b></td><td>Tocan "QUIERO RE-AGENDAR" en el recordatorio o escriben "le aviso para la próxima semana"</td></tr>
+        <tr><td><b>Escribieron pero no dieron motivo</b></td><td class="n"><b>26</b></td><td>Preguntan la dirección o avisan que van en camino, y no llegan</td></tr>
+        <tr><td>No escribieron nada</td><td class="n">19</td><td>Ningún mensaje entre la reserva y la cita</td></tr>
+        <tr><td>Precio o fecha de cobro</td><td class="n">13</td><td>"¿Cuánto sale la consulta?", "¿me pasan para la otra semana? Cobro el 5"</td></tr>
+        <tr><td>Confirmaron el recordatorio y no llegaron</td><td class="n">9</td><td>Responden "SI, ASISTIRÉ" y no vienen</td></tr>
+        <tr><td>Trabajo, estudio o un retraso</td><td class="n">8</td><td>"Me toca trabajar", "tuve un retraso del trabajo"</td></tr>
+        <tr><td>Viaje o fuera de la ciudad</td><td class="n">5</td><td>"Me salió un viaje laboral", "estoy en el interior"</td></tr>
+        <tr><td>Salud o familia</td><td class="n">1</td><td>Reposo o un familiar</td></tr>
+      </tbody>
+    </table></div>
+    <div class="two" style="margin-top:20px">
+      <div class="box"><span class="mono">Ejemplos (parafraseados)</span>
+        <div class="quotes">
+          <q>¿Me pueden pasar la cita para la otra semana? Cobro el 5.</q>
+          <q>Por el trabajo no voy a poder ir hoy tampoco. Más adelante les escribo para agendar.</q>
+          <q>Les escribo para cancelar, me surgió un viaje laboral.</q>
+        </div>
+      </div>
+      <div class="box"><span class="mono">Una señal más</span>
+        <p class="big">La mayoría quiere venir. 90 de los 109 pacientes escribieron algo antes o después de la cita. Lo que falta es ofrecerles una fecha cercana en ese momento y volver a llamar a quien dice "le aviso después".</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <span class="mono">10 · Seguimiento después de no llegar</span>
+    <h2>A 8 de cada 10 pacientes que no llegan nadie les vuelve a escribir</h2>
+    <p>Revisamos las 91 evaluaciones marcadas como "no asistió" desde octubre y si el paciente recibió el mensaje para reagendar.</p>
+    <div class="box">
+      <span class="mono">El mensaje que existe</span>
+      <div class="step"><span class="mono">≈ 2 días</span><p><b>"Pudimos verificar que no pudo asistir a su cita. ¿Le gustaría re-agendar su turno?"</b> Lo envía casi siempre el equipo a mano (16 de 19 veces), en promedio dos días después de la cita.</p></div>
+    </div>
+    <div class="stats" style="margin-top:16px">
+      <div class="stat"><b>19 de 91</b><span>pacientes que no llegaron recibieron el mensaje para reagendar</span></div>
+      <div class="stat"><b>10</b><span>de ellos respondieron, y 4 volvieron a agendar</span></div>
+      <div class="stat"><b>15 de 109</b><span>evaluaciones perdidas con una cita nueva (14%); 5 ya asistieron</span></div>
+    </div>
+    <p class="foot-note">Las cancelaciones no reciben ningún seguimiento. Un mensaje automático a las 2 horas y a las 24 horas, con un horario concreto, es la forma más barata de recuperar parte de estas evaluaciones.</p>
+  </section>
+
+  <section>
+    <span class="mono">11 · Pacientes que abandonaron el tratamiento</span>
+    <h2>52 pacientes empezaron un tratamiento y no volvieron a agendar</h2>
+    <p>Pacientes que asistieron al menos a una sesión de mesoterapia o PRP desde septiembre, que hoy no tienen ninguna cita agendada y que llevan más de 35 días sin venir (o cuya última cita terminó en falta o cancelación). Son 52 de los 281 pacientes que iniciaron tratamiento en el periodo (19%).</p>
+    <div class="stats">
+      <div class="stat"><b>37 de 52</b><span>dejaron después de una sola sesión</span></div>
+      <div class="stat"><b>36</b><span>terminaron con una falta o una cancelación en su última cita</span></div>
+      <div class="stat"><b>35</b><span>no tuvieron respuesta después de dejar: 28 no contestaron y a 7 no se les escribió</span></div>
+    </div>
+    <div class="two" style="margin-top:16px">
+      <div class="box"><span class="mono">Cómo terminó su última cita</span>
+        <div class="kv" style="margin-top:10px">
+          <div><span>No llegó a su última cita</span><b>30</b></div>
+          <div><span>Asistió y no volvió a agendar la siguiente sesión</span><b>16</b></div>
+          <div><span>Canceló su última cita</span><b>6</b></div>
+        </div>
+      </div>
+      <div class="box"><span class="mono">Días desde su última sesión</span>
+        <div class="kv" style="margin-top:10px">
+          <div><span>36 a 45 días</span><b>10</b></div>
+          <div><span>46 a 60 días</span><b>14</b></div>
+          <div><span>61 a 75 días</span><b>17</b></div>
+          <div><span>Más de 75 días</span><b>11</b></div>
+        </div>
+      </div>
+    </div>
+    <div class="two" style="margin-top:16px">
+      <div class="box"><span class="mono">Tratamiento que dejaron</span>
+        <div class="kv" style="margin-top:10px">
+          <div><span>Mesoterapia (calendario anterior)</span><b>26</b></div>
+          <div><span>Meso 1 Dutas</span><b>10</b></div>
+          <div><span>PRP</span><b>6</b></div>
+          <div><span>Meso 2</span><b>5</b></div>
+          <div><span>Meso 1 Finas</span><b>5</b></div>
+        </div>
+      </div>
+      <div class="box"><span class="mono">Lo que se ve</span>
+        <p>El abandono pasa al principio: 7 de cada 10 dejaron tras la primera sesión, casi siempre porque no llegaron a la segunda. 17 respondieron algún mensaje después de dejar y 13 escribieron en las últimas dos semanas: son los más fáciles de recuperar.</p>
+      </div>
+    </div>
+    <h3>Lista de pacientes</h3>
+    <div class="tbl"><table>
+      <thead><tr><th>Paciente</th><th>Tratamiento</th><th class="n">Sesiones</th><th class="n">Última sesión</th><th>Cómo terminó</th><th class="n">Días sin venir</th><th>Seguimiento</th></tr></thead>
+      <tbody>
+        <tr><td>Nombre Apellido</td><td>Meso 1 Dutas</td><td class="n">1</td><td class="n">2 sep</td><td>No llegó <small class="foot-note">(2 oct)</small></td><td class="n">86</td><td>Se le escribió, sin respuesta</td></tr>
+        <!-- una fila por paciente de metricas.abandono.lista -->
+      </tbody>
+    </table></div>
+    <p class="foot-note">"Sesiones" son las citas de tratamiento a las que asistió desde septiembre. Entre paréntesis, la fecha de la cita a la que faltó o que canceló. El historial del sistema empieza el 1 de septiembre, así que un paciente que venía de antes puede tener más sesiones. Algunos pueden haber terminado su plan: conviene confirmarlo antes de llamar.</p>
+  </section>
+
+  <section>
+    <span class="mono">12 · Plan de corrección</span>
+    <h2>Qué corrige Invers y qué necesita gestionar la clínica</h2>
+    <div class="plan">
+      <div class="box">
+        <h3>Lo que necesita gestionar la clínica <span class="chip out">CLÍNICA</span></h3>
+        <div class="step"><span class="mono">01</span><p><b>Llamar a quien no llegó o canceló sin nueva fecha.</b> Son 94 pacientes desde octubre. Es la forma más rápida de recuperar evaluaciones.</p><span class="mono who">Recepción</span></div>
+        <div class="step"><span class="mono">02</span><p><b>Llamar a los 52 pacientes que dejaron su tratamiento,</b> empezando por los 13 que escribieron en las últimas dos semanas y los que dejaron tras una sola sesión.</p><span class="mono who">Recepción</span></div>
+        <div class="step"><span class="mono">03</span><p><b>Abrir evaluaciones para hoy y mañana todos los días,</b> con bloques fijos de 10 a 13 h, donde mejor asisten.</p><span class="mono who">Dirección de la clínica</span></div>
+        <div class="step"><span class="mono">04</span><p><b>Cuidar los sábados.</b> Es el día con más evaluaciones y más faltas: confirmar por llamada el viernes a quien tiene evaluación el sábado.</p><span class="mono who">Recepción</span></div>
+        <div class="step"><span class="mono">05</span><p><b>Una sola explicación del valor de la evaluación:</b> cuánto cuesta, que se descuenta del tratamiento y cómo se puede pagar.</p><span class="mono who">Dirección de la clínica</span></div>
+        <div class="step"><span class="mono">06</span><p><b>Cargar el monto en cada venta cerrada.</b> Sin el monto no se puede medir qué canal y qué anuncio venden.</p><span class="mono who">Equipo comercial</span></div>
+        <div class="step"><span class="mono">07</span><p><b>Marcar la asistencia solo en la cita del día.</b> Hubo citas futuras marcadas como "asistió" por error, y con ese estado el paciente no recibe su recordatorio.</p><span class="mono who">Recepción</span></div>
+      </div>
+      <div class="box">
+        <h3>Lo que ajusta Invers en SmartInvers CRM <span class="chip">INVERS</span></h3>
+        <div class="step"><span class="mono">01</span><p><b>Revisión diaria del aviso de 48 horas,</b> con envío de respaldo para quien agenda tarde (en marcha desde el 24 de noviembre).</p></div>
+        <div class="step"><span class="mono">02</span><p><b>Mensaje de las 07:00 solo para citas activas del día,</b> sin envíos a citas canceladas o movidas.</p></div>
+        <div class="step"><span class="mono">03</span><p><b>Seguimiento automático a quien no llega o cancela,</b> a las 2 h y a las 24 h, con horarios para hoy y mañana. Si en 24 h no elige fecha, recepción recibe un aviso para llamarlo.</p></div>
+        <div class="step"><span class="mono">04</span><p><b>Primera respuesta con horarios concretos</b> y seguimiento a la hora y a las 24 h a quien no contesta.</p></div>
+        <div class="step"><span class="mono">05</span><p><b>Medir cada anuncio por citas y asistencia,</b> no por mensajes recibidos.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <span class="mono">13 · Cómo vamos a medir</span>
+    <h2>Revisión en 2 semanas</h2>
+    <div class="tbl"><table>
+      <thead><tr><th>Indicador</th><th class="n">Hoy</th><th class="n">Meta</th></tr></thead>
+      <tbody>
+        <tr><td>Evaluaciones en las que el paciente no llegó (noviembre)</td><td class="n bad">39%</td><td class="n good">menos de 25%</td></tr>
+        <tr><td>Evaluaciones perdidas que vuelven a agendar</td><td class="n bad">15 de 109</td><td class="n good">la mitad o más</td></tr>
+        <tr><td>Evaluaciones con recordatorio</td><td class="n">92%</td><td class="n good">100%</td></tr>
+        <tr><td>Personas nuevas que contestan la primera respuesta</td><td class="n">45%</td><td class="n good">60%</td></tr>
+        <tr><td>Personas nuevas que agendan una evaluación</td><td class="n">11%</td><td class="n good">15%</td></tr>
+        <tr><td>Ventas con monto registrado</td><td class="n bad">0 de 56</td><td class="n good">todas</td></tr>
+        <tr><td>Pacientes que dejaron el tratamiento y vuelven a agendar</td><td class="n bad">0 de 52</td><td class="n good">15 o más</td></tr>
+        <tr><td><b>Pacientes que llegan a su evaluación</b></td><td class="n"><b>50%</b></td><td class="n"><b>65% o más</b></td></tr>
+      </tbody>
+    </table></div>
+    <div class="box" style="margin-top:22px">
+      <span class="mono">Por qué importa</span>
+      <p class="big">En noviembre se perdieron 56 evaluaciones entre las que no llegaron y las canceladas. Si la clínica recupera la mitad, serían unas 25 evaluaciones más al mes con la misma inversión en publicidad.</p>
+    </div>
+    <div class="box" style="margin-top:16px">
+      <span class="mono">Lista rápida para esta semana</span>
+      <ul class="checklist">
+        <li>Clínica: llamar a los pacientes que no llegaron o cancelaron y no tienen otra fecha</li>
+        <li>Clínica: llamar a los 52 pacientes que dejaron su tratamiento (sección 11)</li>
+        <li>Clínica: definir bloques diarios de evaluación para hoy y mañana</li>
+        <li>Clínica: confirmar por llamada las evaluaciones del sábado</li>
+        <li>Clínica: cargar el monto en las ventas cerradas de noviembre</li>
+        <li>Invers: mensaje de las 07:00 solo para citas activas del día</li>
+        <li>Invers: seguimiento automático a quien no llega o cancela</li>
+      </ul>
+    </div>
+  </section>
+
+  <div class="pagefoot"><span class="mono">Invers · invers.ai</span><span class="mono">Confidencial · uso de la clínica</span></div>
+</div>
