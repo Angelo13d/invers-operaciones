@@ -46,9 +46,12 @@ for (const c of cals) {
 }
 
 const norm = (s) => (s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
-for (const nombre of nombres) {
+for (const arg of nombres) {
+  // "Nombre@10:30" elige la cita de esa hora (paciente con dos citas el mismo día: se manda un solo aviso, el de la primera).
+  const [nombre, hora] = arg.split('@');
   // Un paciente puede tener dos citas a la misma hora (p. ej. consulta y PRP): se inscribe una sola vez por contacto y hora.
-  const coinciden = citas.filter((e) => norm(e.title).includes(norm(nombre)));
+  const coinciden = citas.filter((e) => norm(e.title).includes(norm(nombre)) && (!hora || e.startTime.slice(11, 16) === hora.padStart(5, '0')));
+  if (coinciden.some((e) => /CIRUG/i.test(e.cal))) { console.log(`✗ "${arg}": es una cirugía. El equipo envía ese recordatorio a mano. No se hizo nada.`); continue; }
   const unicas = [...new Map(coinciden.map((e) => [e.contactId + e.startTime, e])).values()];
   if (unicas.length !== 1) {
     console.log(`✗ "${nombre}": ${unicas.length ? 'coincide con ' + unicas.length + ' citas (' + unicas.map((e) => e.title + ' ' + e.startTime.slice(11, 16)).join(' | ') + '), sé más específico' : 'no tiene cita activa el ' + fecha}. No se hizo nada.`);

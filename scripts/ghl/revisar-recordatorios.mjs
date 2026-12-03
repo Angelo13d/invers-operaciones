@@ -70,7 +70,10 @@ async function revisar48(ymd) {
     const ms = await mensajes(e.contactId);
     const av = ms.filter((m) => /Le recordamos su cita/.test(m.body || '') && textoFecha(ymd).test(m.body || ''));
     let estado, nota = '';
-    if (av.length) {
+    if (/CIRUG/i.test(e.cal)) {
+      estado = 'No aplica';
+      nota = 'cirugía: el equipo envía el recordatorio a mano';
+    } else if (av.length) {
       const ok = av.find((m) => m.status !== 'failed');
       estado = ok ? 'Recibió' : 'Falló el envío';
       nota = `${ok ? 'enviado' : 'rechazado por WhatsApp'} el ${local(Date.parse((ok || av[0]).dateAdded)).slice(5, 16).replace('T', ' ')}`;
@@ -83,7 +86,7 @@ async function revisar48(ymd) {
     } else {
       estado = 'Falta';
       const motivos = [];
-      if (/CONTROLES|CIRUG/i.test(e.cal)) motivos.push(`calendario ${e.cal}`);
+      if (/CONTROLES/i.test(e.cal)) motivos.push(`calendario ${e.cal}`);
       if (Date.parse(e.dateUpdated) < CORTE_WORKFLOW) motivos.push('cita guardada antes del 2/11');
       if (e.appointmentStatus !== 'confirmed') motivos.push(`estado "${e.appointmentStatus}"`);
       nota = motivos.join(', ') || 'motivo por revisar en el historial del workflow';
@@ -98,6 +101,7 @@ async function revisarHoy(ymd) {
   const citas = (await citasDel(ymd)).filter((e) => e.appointmentStatus !== 'cancelled');
   const filas = [];
   for (const e of citas) {
+    if (/CIRUG/i.test(e.cal)) continue; // cirugías: recordatorio manual del equipo
     const agendada = Date.parse(e.dateAdded);
     if (agendada > inicioDia(ymd) + 7 * 36e5) continue; // agendada hoy después de las 07:00
     const ms = await mensajes(e.contactId);

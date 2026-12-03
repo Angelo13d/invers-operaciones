@@ -57,6 +57,8 @@ Al agregar una sede: completar esta tabla y el `.env`.
     `node scripts/ghl/emergencia-48h.mjs 2026-11-30 "Ruben Vera"` (prueba) y después lo mismo con `--confirmar`.
     El script busca la cita de ese día y manda `eventStartTime` con su fecha y hora. Sin eso el WhatsApp sale con la fecha y la hora vacías.
   - Nunca redactes ni envíes mensajes propios a pacientes: solo el workflow que pidan.
+  - Si un paciente tiene dos citas el mismo día, se manda un solo aviso, con la hora de la primera: `"Nombre@10:30"`.
+- **CIRUGIAS: los recordatorios los hace el equipo a mano.** No se reportan como faltantes ni se inscriben en ningún workflow de recordatorios.
 - Copia en borrador `Recordatorios_48_y_2_horas_antes_v2 (corrige mensaje 07:00)`: solo referencia, no publicar.
 - Revisión diaria: tarea programada a las 16:30 (hora de Angelo) que corre `node scripts/ghl/revisar-recordatorios.mjs` y solo informa.
 
