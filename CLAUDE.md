@@ -64,6 +64,7 @@ Al agregar una sede: completar esta tabla y el `.env`.
 - **CIRUGIAS: los recordatorios los hace el equipo a mano.** No se reportan como faltantes ni se inscriben en ningún workflow de recordatorios.
 - Copia en borrador `Recordatorios_48_y_2_horas_antes_v2 (corrige mensaje 07:00)`: solo referencia, no publicar.
 - Revisión diaria: tarea programada a las 16:30 (hora de Angelo) que corre `node scripts/ghl/revisar-recordatorios.mjs` y solo informa.
+- Mensaje del día de emergencia automático: tarea programada a las 6:05 de Ecuador (8:05 Asunción) que corre `node scripts/ghl/emergencia-hoy-auto.mjs --confirmar`. Inscribe en Solo_Recordatorios_hoy_manual, con la hora de la cita, a quien no recibió el de las 07:00. No cubre citas que empiezan antes de que corra.
 
 ## Skills
 - `auditoria-citas-ghl`: auditoría de citas por sede (informe HTML + Excel de abandono en `privado/`). Pedido típico: "auditoría de Belgrano, octubre–noviembre, para el cliente".
