@@ -4,6 +4,7 @@
 // Uso:
 //   node scripts/ghl/emergencia-48h.mjs 2026-11-30 "Ruben Vera" "Rodrigo Martin"      -> muestra qué haría (no envía nada)
 //   node scripts/ghl/emergencia-48h.mjs 2026-11-30 "Ruben Vera" --confirmar           -> lo inscribe de verdad
+//   node scripts/ghl/emergencia-48h.mjs 2026-12-04 "Jose Pereira" --hoy --confirmar    -> workflow del mensaje del día
 //
 // - La fecha es el día de la cita. Los nombres se buscan en el título de la cita de ese día (sin importar mayúsculas).
 // - Solo inscribe en el workflow de emergencia. No escribe mensajes propios ni toca otros workflows.
@@ -12,12 +13,18 @@ import '../lib/env.mjs';
 
 const TOKEN = process.env.GHL_ASUNCION_TOKEN;
 const LOC = process.env.GHL_ASUNCION_LOCATION;
-const WORKFLOW_EMERGENCIA = '9dbf37e2-f03b-4de4-9fa5-30773d2ecca3'; // Solo_Recordatorios_48_manual
+// Workflows de emergencia:
+//   (por defecto) Solo_Recordatorios_48_manual  -> aviso de 48 h
+//   --hoy         Solo_Recordatorios_hoy_manual -> mensaje del día de la cita
+const WORKFLOWS = { '48h': '9dbf37e2-f03b-4de4-9fa5-30773d2ecca3', hoy: 'a830a866-4b3a-40e5-8148-41fd2fa63244' };
 if (!TOKEN || !LOC) { console.error('Faltan GHL_ASUNCION_TOKEN y GHL_ASUNCION_LOCATION en el .env'); process.exit(1); }
 
 const args = process.argv.slice(2);
 const confirmar = args.includes('--confirmar');
-const [fecha, ...nombres] = args.filter((a) => a !== '--confirmar');
+const tipo = args.includes('--hoy') ? 'hoy' : '48h';
+const WORKFLOW_EMERGENCIA = WORKFLOWS[tipo];
+console.log(`Workflow de emergencia: ${tipo === 'hoy' ? 'Solo_Recordatorios_hoy_manual (mensaje del día)' : 'Solo_Recordatorios_48_manual (aviso de 48 h)'}`);
+const [fecha, ...nombres] = args.filter((a) => a !== '--confirmar' && a !== '--hoy');
 if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha || '') || !nombres.length) {
   console.error('Uso: node scripts/ghl/emergencia-48h.mjs AAAA-MM-DD "Nombre 1" ["Nombre 2" ...] [--confirmar]');
   process.exit(1);
